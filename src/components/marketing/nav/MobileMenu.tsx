@@ -97,7 +97,7 @@ export function MobileMenu({
         <Button asChild variant="glass" size="lg">
           <Link href={LOGIN_HREF} prefetch={false} onClick={close}>
             <LogIn aria-hidden />
-            Employee Login
+            Login
           </Link>
         </Button>
       </div>

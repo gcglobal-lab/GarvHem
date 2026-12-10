@@ -22,8 +22,14 @@ export const companySchema = z.object({
   email: z.union([z.literal(""), z.email()]).default("hello@garvhem.com"),
   careersEmail: z.union([z.literal(""), z.email()]).default("careers@garvhem.com"),
   phone: z.string().trim().max(40).default(""),
-  address: z.string().trim().max(300).default("India"),
-  hours: z.string().trim().max(120).default("Mon to Fri, with US and Canada overlap"),
+  address: z.string().trim().max(300).default(""),
+  /** Registered legal entity, shown in the footer when set. */
+  legalName: z.string().trim().max(120).default(""),
+  /** Company registration number (for example a CIN), shown in the footer when set. */
+  registration: z.string().trim().max(80).default(""),
+  /** Scheduling page (Calendly, Cal.com…). Adds "Book a call" on the contact page when set. */
+  bookingUrl: url,
+  hours: z.string().trim().max(120).default("Mon to Fri, overlapping your working day"),
   linkedin: url,
   x: url,
   instagram: url,

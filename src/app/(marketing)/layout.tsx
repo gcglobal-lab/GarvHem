@@ -38,7 +38,8 @@ export default async function MarketingLayout({ children }: { children: ReactNod
           founder: { "@type": "Person", name: site.founder },
           ...(company.email ? { email: company.email } : {}),
           ...(company.phone ? { telephone: company.phone } : {}),
-          areaServed: ["US", "CA"],
+          ...(company.legalName ? { legalName: company.legalName } : {}),
+          ...(company.address ? { address: company.address } : {}),
           ...(sameAs.length ? { sameAs } : {}),
           contactPoint: {
             "@type": "ContactPoint",

@@ -28,11 +28,19 @@ type CreateIn = z.input<typeof createUserSchema>;
 type CreateOut = z.output<typeof createUserSchema>;
 type UpdateIn = z.input<typeof updateUserSchema>;
 type UpdateOut = z.output<typeof updateUserSchema>;
-type Secret = { name: string; email: string; temporaryPassword: string };
+export type Secret = { name: string; email: string; temporaryPassword: string; contract?: string };
 
 /** Shows a temporary password exactly once. */
-function SecretPanel({ secret, onDone }: { secret: Secret; onDone: () => void }) {
-  const [copied, setCopied] = useState(false);
+export function SecretPanel({ secret, onDone }: { secret: Secret; onDone: () => void }) {
+  const [copied, setCopied] = useState<"" | "password" | "all">("");
+  const copy = async (what: "password" | "all", text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+    } catch {
+      toast.error("Could not copy. Select the text and copy it by hand.");
+    }
+  };
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
@@ -40,6 +48,14 @@ function SecretPanel({ secret, onDone }: { secret: Secret; onDone: () => void })
         login.
       </p>
       <dl className="rounded-xl bg-surface-2 p-4 text-sm">
+        <dt className="text-xs text-muted">Name</dt>
+        <dd className="mb-3 font-medium">{secret.name}</dd>
+        {secret.contract ? (
+          <>
+            <dt className="text-xs text-muted">Contract</dt>
+            <dd className="mb-3 font-medium">{secret.contract}</dd>
+          </>
+        ) : null}
         <dt className="text-xs text-muted">Email</dt>
         <dd className="mb-3 font-medium break-all">{secret.email}</dd>
         <dt className="text-xs text-muted">Temporary password</dt>
@@ -47,23 +63,32 @@ function SecretPanel({ secret, onDone }: { secret: Secret; onDone: () => void })
           <code className="text-base font-semibold break-all" data-testid="temporary-password">
             {secret.temporaryPassword}
           </code>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(secret.temporaryPassword);
-                setCopied(true);
-              } catch {
-                toast.error("Could not copy. Select the password and copy it by hand.");
-              }
-            }}
-          >
-            {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copied" : "Copy"}
+          <Button variant="outline" size="sm" onClick={() => void copy("password", secret.temporaryPassword)}>
+            {copied === "password" ? <Check aria-hidden /> : <Copy aria-hidden />}{" "}
+            {copied === "password" ? "Copied" : "Copy"}
           </Button>
         </dd>
       </dl>
       <DialogFooter>
+        <Button
+          variant="outline"
+          onClick={() =>
+            void copy(
+              "all",
+              [
+                "GARVHEM login",
+                `${window.location.origin}/login`,
+                `Name: ${secret.name}`,
+                ...(secret.contract ? [`Contract: ${secret.contract}`] : []),
+                `Email: ${secret.email}`,
+                `Temporary password: ${secret.temporaryPassword}`,
+              ].join("\n"),
+            )
+          }
+        >
+          {copied === "all" ? <Check aria-hidden /> : <Copy aria-hidden />}{" "}
+          {copied === "all" ? "Copied" : "Copy all details"}
+        </Button>
         <Button onClick={onDone}>Done</Button>
       </DialogFooter>
     </div>
@@ -278,7 +303,7 @@ function EditForm({
       name: user.name,
       email: user.email,
       phone: user.phone ?? "",
-      role: user.role,
+      role: user.role === "CLIENT" ? "EMPLOYEE" : user.role, // client logins never open this form
       designation: user.designation ?? "",
       department: user.department ?? "",
       managerId: user.managerId ?? "",

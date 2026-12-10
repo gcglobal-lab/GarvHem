@@ -44,7 +44,7 @@ export function TechMarquee() {
               key={copy}
               aria-hidden={copy === 1 || undefined}
               className={cn(
-                "flex shrink-0 items-center motion-reduce:mx-auto motion-reduce:max-w-[80rem] motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:gap-y-4 motion-reduce:px-5 motion-reduce:sm:px-8",
+                "flex shrink-0 items-center motion-reduce:mx-auto motion-reduce:max-w-[88rem] motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:gap-y-4 motion-reduce:px-5 motion-reduce:sm:px-8",
                 copy === 1 && "motion-reduce:hidden",
               )}
             >

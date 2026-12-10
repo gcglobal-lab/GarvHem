@@ -32,7 +32,7 @@ export async function verifyAccessToken(token: string | undefined | null): Promi
     });
     const { sub, role, sid, ver } = payload;
     if (typeof sub !== "string" || typeof sid !== "string" || typeof ver !== "number") return null;
-    if (role !== "ADMIN" && role !== "MANAGER" && role !== "EMPLOYEE") return null;
+    if (role !== "ADMIN" && role !== "MANAGER" && role !== "EMPLOYEE" && role !== "CLIENT") return null;
     return { sub, role, sid, ver };
   } catch {
     return null;

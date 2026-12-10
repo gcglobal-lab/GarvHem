@@ -13,10 +13,10 @@ export const positions: Position[] = [
   {
     title: "Full-stack developer",
     area: "Web development",
-    location: "India, remote or office",
+    location: "Remote or office",
     type: "Full time",
-    shift: "Afternoon or evening IST",
-    summary: "Build and maintain web applications for clients in the USA and Canada.",
+    shift: "Afternoon or evening shift",
+    summary: "Build and maintain web applications for clients around the world.",
     requirements: [
       "React or Next.js with TypeScript",
       "Node.js and a SQL database",
@@ -25,11 +25,11 @@ export const positions: Position[] = [
     ],
   },
   {
-    title: "Accountant, US and Canadian bookkeeping",
+    title: "Accountant, international bookkeeping",
     area: "Accounting",
-    location: "India, remote or office",
+    location: "Remote or office",
     type: "Full time",
-    shift: "Afternoon or evening IST",
+    shift: "Afternoon or evening shift",
     summary: "Own the monthly books for small and mid-size businesses, from bank feeds to month-end reports.",
     requirements: [
       "QuickBooks Online or Xero",
@@ -41,7 +41,7 @@ export const positions: Position[] = [
   {
     title: "Cloud and DevOps engineer",
     area: "Cloud services",
-    location: "India, remote or office",
+    location: "Remote or office",
     type: "Full time",
     shift: "Flexible, some on-call",
     summary: "Set up, migrate and monitor client workloads on AWS, Azure and Google Cloud.",
@@ -55,9 +55,9 @@ export const positions: Position[] = [
   {
     title: "IT support specialist",
     area: "Computer operations",
-    location: "India, remote or office",
+    location: "Remote or office",
     type: "Full time",
-    shift: "Evening or night IST",
+    shift: "Evening or night shift",
     summary:
       "Be the friendly first answer for client staff: devices, accounts, Microsoft 365 and Google Workspace.",
     requirements: [
@@ -70,9 +70,9 @@ export const positions: Position[] = [
   {
     title: "Back-office and data specialist",
     area: "Computer operations",
-    location: "India, remote or office",
+    location: "Remote or office",
     type: "Full time",
-    shift: "Day, afternoon or evening IST",
+    shift: "Day, afternoon or evening shift",
     summary: "Accurate data entry, document processing and admin support for dedicated clients.",
     requirements: [
       "Fast, accurate typing",

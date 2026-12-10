@@ -4,15 +4,15 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Overlap between a shift in India and 9-to-5 in four US/Canadian zones.
+ * Overlap between our shift and 9-to-5 in four client time zones.
  * Daylight time (March to November): IST is ahead of ET by 9.5 h, CT 10.5, MT 11.5, PT 12.5.
  * All positions are hours of the Eastern day.
  */
 const ZONES = [
-  { name: "Eastern", cities: "New York, Toronto", behindEt: 0 },
-  { name: "Central", cities: "Chicago, Winnipeg", behindEt: 1 },
-  { name: "Mountain", cities: "Denver, Calgary", behindEt: 2 },
-  { name: "Pacific", cities: "Seattle, Vancouver", behindEt: 3 },
+  { name: "Eastern", cities: "UTC−4 in summer", behindEt: 0 },
+  { name: "Central", cities: "UTC−5 in summer", behindEt: 1 },
+  { name: "Mountain", cities: "UTC−6 in summer", behindEt: 2 },
+  { name: "Pacific", cities: "UTC−7 in summer", behindEt: 3 },
 ] as const;
 const SHIFTS = [
   { key: "afternoon", label: "Afternoon shift", india: "1:30 PM to 10:30 PM", start: 4, end: 13 },
@@ -32,7 +32,7 @@ export function TimezoneBand() {
   return (
     <div className="rounded-3xl border border-border bg-surface p-5 shadow-soft sm:p-8 lg:p-10">
       <fieldset>
-        <legend className="text-sm font-medium">Shift in India</legend>
+        <legend className="text-sm font-medium">Our shift</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {SHIFTS.map((s) => (
             <label
@@ -48,7 +48,7 @@ export function TimezoneBand() {
               />
               <span className="block text-[15px] font-medium">{s.label}</span>
               <span className="block text-[13px] text-muted peer-checked:text-primary-foreground/75">
-                {s.india} India time
+                {s.india} our time
               </span>
             </label>
           ))}

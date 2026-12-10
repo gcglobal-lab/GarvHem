@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { Faq } from "@/components/marketing/Faq";
+import { HiringOptions } from "@/components/marketing/HiringOptions";
 import { SERVICE_ICONS } from "@/components/marketing/icons";
 import { Container, H2, Lead, Section, SplitHeading } from "@/components/marketing/layout-parts";
 import { PageHeader } from "@/components/marketing/PageHeader";
@@ -30,9 +31,29 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
   const related = service.related.map((r) => services.find((s) => s.slug === r)!);
 
+  const optionsFirst = service.slug === "recruitment";
+
   return (
     <>
+      {optionsFirst ? (
+        <Section tone="canvas" id="options" className="pt-32 sm:pt-40 lg:pt-44">
+          <Container>
+            <div className="mx-auto mb-12 max-w-2xl text-center lg:mb-16" data-reveal>
+              <h1 className="text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.06] font-semibold tracking-[-0.035em]">
+                Hire the way that suits you
+              </h1>
+              <Lead className="mt-5">
+                Tell us how many hours the role needs. We search for people who want exactly that arrangement,
+                so the person you hire stays.
+              </Lead>
+            </div>
+            <HiringOptions leadService={service.leadService} />
+          </Container>
+        </Section>
+      ) : null}
+
       <PageHeader
+        headingAs={optionsFirst ? "h2" : "h1"}
         title={service.headline}
         intro={service.intro}
         crumbs={[
@@ -196,10 +217,6 @@ export default async function ServicePage({ params }: Props) {
           description: service.metaDescription,
           url: absolute(`/services/${service.slug}`),
           provider: { "@type": "Organization", "@id": ORGANIZATION_ID() },
-          areaServed: [
-            { "@type": "Country", name: "United States" },
-            { "@type": "Country", name: "Canada" },
-          ],
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: service.name,

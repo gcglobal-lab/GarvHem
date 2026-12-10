@@ -26,7 +26,7 @@ import { getUser, listDepartments, listManagers } from "@/server/users";
 
 export const metadata: Metadata = { title: "Employee" };
 
-const ROLE = { ADMIN: "Admin", MANAGER: "Manager", EMPLOYEE: "Employee" } as const;
+const ROLE = { ADMIN: "Admin", MANAGER: "Manager", EMPLOYEE: "Employee", CLIENT: "Client" } as const;
 type Props = { params: Promise<{ id: string }>; searchParams: SearchParams };
 
 export default async function EmployeePage({ params, searchParams }: Props) {

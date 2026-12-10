@@ -20,7 +20,12 @@ import { isActivePath, navFor, type NavItem } from "./nav";
 import { NotificationsBell } from "./notifications-bell";
 import { setTheme, usePortal } from "./providers";
 
-type Counts = { leads: number; leaves: number };
+type Counts = {
+  leads: number;
+  leaves: number;
+  messages: number;
+  clients: { id: string; clientName: string; unread: boolean }[];
+};
 
 function NavLink({
   item,
@@ -77,20 +82,20 @@ function NavLink({
 }
 
 function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const { permissions } = usePortal();
+  const { permissions, workspaceId } = usePortal();
+  const pathname = usePathname();
   const set = new Set(permissions);
   const { data: counts } = useQuery({
     queryKey: ["counts"],
     queryFn: () => api<Counts>("/api/portal/counts"),
     refetchInterval: 45_000,
-    enabled: set.has("leads.view") || set.has("leaves.approve"),
   });
   return (
     <nav
       aria-label="Portal"
       className="flex-1 scrollbar-thin space-y-6 overflow-x-hidden overflow-y-auto px-3 py-4"
     >
-      {navFor(set).map((section) => (
+      {navFor(set, workspaceId).map((section) => (
         <div key={section.title}>
           <p className={cn("mb-1.5 px-3 text-xs font-medium text-muted", collapsed && "sr-only")}>
             {section.title}
@@ -104,6 +109,39 @@ function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
           </ul>
         </div>
       ))}
+      {counts?.clients.length && !collapsed ? (
+        <div>
+          <p className="mb-1.5 px-3 text-xs font-medium text-muted">Client bases</p>
+          <ul className="space-y-0.5">
+            {counts.clients.map((c) => {
+              const href = `/portal/w/${c.id}`;
+              const active = isActivePath(pathname, { href });
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+                      active
+                        ? "bg-surface-2 font-medium text-foreground"
+                        : "text-muted hover:bg-surface-2/70 hover:text-foreground",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn("mx-1.5 size-2 rounded-full", c.unread ? "bg-brand" : "bg-border")}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{c.clientName}</span>
+                    {c.unread ? <span className="sr-only">new message</span> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -166,6 +204,7 @@ export function PortalShell({
 }) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawer, setDrawer] = useState(false);
+  const canSearch = usePortal().permissions.includes("tasks.create");
 
   useEffect(() => {
     document.cookie = `gv_nav=${collapsed ? "1" : "0"}; path=/portal; max-age=31536000; samesite=lax`;
@@ -233,7 +272,7 @@ export function PortalShell({
           >
             <MenuIcon aria-hidden />
           </Button>
-          <GlobalSearch />
+          {canSearch ? <GlobalSearch /> : null}
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <LiveClock />
             <ThemeToggle />

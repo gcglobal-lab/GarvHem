@@ -12,6 +12,8 @@ export type PortalContextValue = {
   roleLabel: string;
   permissions: string[];
   timezone: string;
+  /** The client base this person works in; null for admins and people without one. */
+  workspaceId: string | null;
 };
 const PortalContext = createContext<PortalContextValue | null>(null);
 

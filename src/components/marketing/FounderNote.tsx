@@ -19,8 +19,8 @@ export function FounderNote({ className }: { className?: string }) {
         <blockquote className="font-display text-[clamp(1.4rem,2.6vw,2.25rem)] leading-[1.28] font-medium tracking-[-0.025em] text-balance">
           <p>
             “Good people should not be out of reach because of where a company happens to be. I started
-            GARVHEM so a business in Ohio or Ontario can have a full, capable team in India, and see exactly
-            what that team does every single day.”
+            GARVHEM so any growing business can have a full, capable remote team, and see exactly what that
+            team does every single day.”
           </p>
         </blockquote>
         <figcaption className="mt-8">

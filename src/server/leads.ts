@@ -78,7 +78,7 @@ export async function createLead(data: LeadData, upload: PreparedUpload | null, 
       ? sendEmail({
           to: adminTo,
           replyTo: lead.email,
-          subject: `New lead: ${lead.fullName} (${lead.country})`,
+          subject: `New lead: ${lead.fullName}${lead.country === "Not given" ? "" : ` (${lead.country})`}`,
           heading: "New website enquiry",
           lines: [
             `Name: ${lead.fullName}`,
@@ -87,7 +87,7 @@ export async function createLead(data: LeadData, upload: PreparedUpload | null, 
             `Phone: ${lead.phone ?? "-"}`,
             `Services: ${lead.services.join(", ")}`,
             `Budget: ${lead.budgetRange ?? "-"}`,
-            lead.requirement,
+            lead.requirement || "No message.",
           ],
           cta: { label: "Open the lead", url: `${env().APP_URL}/portal/admin/leads/${lead.id}` },
         })

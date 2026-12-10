@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { db, type Tx } from "@/lib/db";
 import type { RequestMeta } from "@/lib/request";
 import { signAccessToken } from "./jwt";
+import type { RoleName } from "./permissions";
 
 const DAY = 86_400_000;
 export const SESSION_DAYS = 7;
@@ -17,7 +18,7 @@ export const REUSE_GRACE_MS = 15_000;
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const newOpaqueToken = () => randomBytes(32).toString("base64url");
 
-type SessionUser = { id: string; role: "ADMIN" | "MANAGER" | "EMPLOYEE"; tokenVersion: number };
+type SessionUser = { id: string; role: RoleName; tokenVersion: number };
 export type IssuedTokens = {
   accessToken: string;
   refreshToken: string;

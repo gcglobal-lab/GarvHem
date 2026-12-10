@@ -25,7 +25,8 @@ export default async function PrivacyPage() {
       body: (
         <p>
           GARVHEM is a technology and business services company based in India. This policy covers this
-          website, enquiries, job applications and the employee portal. Questions can be sent to {contact}.
+          website, enquiries, job applications and the portal used by our staff and clients. Questions can be
+          sent to {contact}.
         </p>
       ),
     },
@@ -44,6 +45,11 @@ export default async function PrivacyPage() {
           </li>
           <li>Job applications: the details and CV you email to us.</li>
           <li>Employees: account, attendance, leave, task and report records in the portal.</li>
+          <li>
+            Clients: account details, and the tasks, reports and messages in your workspace. GARVHEM
+            administrators can view a workspace, including its messages, to support you, supervise the work
+            and keep it secure.
+          </li>
         </ul>
       ),
     },
@@ -119,9 +125,9 @@ export default async function PrivacyPage() {
       title: "Cookies",
       body: (
         <p>
-          This website does not use advertising or analytics cookies. The employee portal uses essential
-          cookies to keep staff signed in. If a security check is enabled on the enquiry form, it is provided
-          by Cloudflare Turnstile.
+          This website does not use advertising or analytics cookies. The portal uses essential cookies to
+          keep people signed in. If a security check is enabled on the enquiry form, it is provided by
+          Cloudflare Turnstile.
         </p>
       ),
     },

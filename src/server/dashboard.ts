@@ -8,6 +8,8 @@ import { missingReportsToday } from "./reports";
 import { teamMembers, teamWhere } from "./scope";
 import { getSettings } from "./settings";
 import { STATUS_LABEL, visibleTasks } from "./tasks";
+import { unreadMessages } from "./workspace-work";
+import { activeClients, homeWorkspaceId } from "./workspaces";
 
 export async function adminOverview(viewer: CurrentUser) {
   const { company } = await getSettings();
@@ -157,11 +159,15 @@ export async function activityFeed(viewer: CurrentUser, take = 10) {
 
 /** Counters shown in the sidebar. */
 export async function sidebarCounts(user: CurrentUser) {
-  const [leads, leaves] = await Promise.all([
+  const isAdmin = user.permissions.has("workspaces.manage");
+  const home = isAdmin ? null : await homeWorkspaceId(user.id);
+  const [leads, leaves, messages, clients] = await Promise.all([
     user.permissions.has("leads.view") ? newLeadCount() : 0,
     user.permissions.has("leaves.approve")
       ? db.leaveRequest.count({ where: { status: "PENDING", user: await teamWhere(user) } })
       : 0,
+    home ? unreadMessages(user.id, home) : 0,
+    isAdmin ? activeClients(user.id) : [],
   ]);
-  return { leads, leaves };
+  return { leads, leaves, messages, clients };
 }

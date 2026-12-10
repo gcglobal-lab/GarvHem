@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { CurrentUser } from "@/lib/auth/guards";
+import type { RoleName } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { forbiddenError, notFound } from "@/lib/errors";
 import { getSettings } from "./settings";
@@ -8,17 +9,20 @@ import { getSettings } from "./settings";
 /** users.manage is the marker of an unscoped (company-wide) account. */
 export const isCompanyWide = (user: CurrentUser) => user.permissions.has("users.manage");
 
+/** Client accounts are never part of anyone's team. */
+const STAFF = { role: { not: "CLIENT" } } as const satisfies Prisma.UserWhereInput;
+
 /** Which users a manager or admin may see. With team scope on, a manager sees only direct reports. */
 export async function teamWhere(user: CurrentUser): Promise<Prisma.UserWhereInput> {
-  if (isCompanyWide(user)) return {};
+  if (isCompanyWide(user)) return STAFF;
   const { team } = await getSettings();
-  const base = { role: { not: "ADMIN" }, id: { not: user.id } } as const; // never over admins or themselves
+  const base = { role: { notIn: ["ADMIN", "CLIENT"] as RoleName[] }, id: { not: user.id } }; // never over admins or themselves
   return team.managerTeamScope ? { ...base, managerId: user.id } : base;
 }
 
 /** The same scope plus the viewer. An empty filter inside OR would match nothing, so never inline this. */
 export async function teamOrSelfWhere(user: CurrentUser): Promise<Prisma.UserWhereInput> {
-  if (isCompanyWide(user)) return {};
+  if (isCompanyWide(user)) return STAFF;
   return { OR: [await teamWhere(user), { id: user.id }] };
 }
 

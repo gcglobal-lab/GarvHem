@@ -12,9 +12,9 @@ import { services } from "@/config/services";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
-  title: "Services",
+  title: "Offshore staffing, software and IT services",
   description:
-    "Dedicated offshore talent, web development, accounting, cloud, IT support and consulting for companies in the USA and Canada.",
+    "Dedicated offshore talent, recruitment, custom software, web development, accounting, cloud, IT support and consulting for growing companies.",
   path: "/services",
 });
 
@@ -22,7 +22,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageHeader
-        title="Seven services. One team that answers for all of them."
+        title={`${services.length} services. One team that answers for all of them.`}
         intro="Start with one person or one project. Add the rest when you need it, under the same agreement."
         crumbs={[{ name: "Services", path: "/services" }]}
         actions={

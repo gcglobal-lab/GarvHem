@@ -110,9 +110,13 @@ describe("leads", () => {
     });
     expect(leadSchema.parse({ ...lead, headcount: "3" }).headcount).toBe(3);
   });
-  it("rejects missing consent, short text and unknown values", () => {
+  it("accepts a lead without a message", () => {
+    expect(leadSchema.parse({ ...lead, requirement: "" }).requirement).toBe("");
+    expect(leadSchema.parse({ ...lead, requirement: undefined }).requirement).toBe("");
+  });
+  it("rejects missing consent, overlong text and unknown values", () => {
     expect(leadSchema.safeParse({ ...lead, consent: false }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...lead, requirement: "short" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...lead, requirement: "x".repeat(5001) }).success).toBe(false);
     expect(leadSchema.safeParse({ ...lead, country: "Mars" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...lead, services: [] }).success).toBe(false);
   });

@@ -77,6 +77,24 @@ export function CompanyForm({ value }: { value: Settings["company"] }) {
         <Field label="Address" error={err("address")} className="sm:col-span-2">
           <Textarea className="min-h-16" {...r("address")} />
         </Field>
+        <Field label="Legal name" error={err("legalName")} hint="Registered entity, shown in the footer.">
+          <Input {...r("legalName")} />
+        </Field>
+        <Field
+          label="Registration number"
+          error={err("registration")}
+          hint="For example your CIN, shown in the footer."
+        >
+          <Input {...r("registration")} />
+        </Field>
+        <Field
+          label="Booking link"
+          error={err("bookingUrl")}
+          hint="Calendly or similar. Adds a Book a call button on the contact page."
+          className="sm:col-span-2"
+        >
+          <Input placeholder="https://" {...r("bookingUrl")} />
+        </Field>
         <Field label="LinkedIn" error={err("linkedin")}>
           <Input placeholder="https://" {...r("linkedin")} />
         </Field>

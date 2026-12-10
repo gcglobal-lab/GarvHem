@@ -2,9 +2,9 @@
 export const site = {
   name: "GARVHEM",
   founder: "Hemant Singh",
-  tagline: "Your global team. Built in India.",
+  tagline: "Expert remote teams, built around your business.",
   description:
-    "GARVHEM builds dedicated offshore teams and delivers web development, accounting, cloud and IT support for companies in the USA and Canada.",
+    "GARVHEM builds dedicated offshore teams, recruits skilled professionals and builds custom software, with web development, accounting, cloud and IT support for growing companies.",
   locale: "en_US",
 } as const;
 

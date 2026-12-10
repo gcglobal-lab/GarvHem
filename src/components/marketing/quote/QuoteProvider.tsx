@@ -3,9 +3,19 @@
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { LeadServiceName } from "@/config/services";
+import type { LeadFormMode } from "./LeadForm";
 import { useReturnFocus } from "../use-return-focus";
 
-export type QuotePrefill = { service?: LeadServiceName; role?: string };
+export type QuotePrefill = {
+  service?: LeadServiceName;
+  role?: string;
+  /** Which version of the form to show. Defaults to the full one. */
+  mode?: LeadFormMode;
+  /** What the enquiry is about, for example "Full-time hire". */
+  topic?: string;
+  title?: string;
+  description?: string;
+};
 type Ctx = { open: (prefill?: QuotePrefill) => void; preload: () => void };
 
 const load = () => import("./QuoteDialog").then((m) => m.QuoteDialog);

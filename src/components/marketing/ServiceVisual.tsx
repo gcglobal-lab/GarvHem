@@ -243,7 +243,69 @@ const Custom = () => (
   </Panel>
 );
 
+const Software = () => (
+  <Panel title="Sprint 4 demo" meta="Two-week cycle" label="Illustration of a custom build in progress.">
+    <ul className="space-y-2.5 text-[15px]">
+      {[
+        ["Approval workflow for purchase orders", "Shipped"],
+        ["QuickBooks sync for approved bills", "Shipped"],
+        ["Manager dashboard", "In review"],
+        ["Mobile view for site staff", "Next"],
+      ].map(([t, s]) => (
+        <li key={t} className="flex items-center gap-3 rounded-xl bg-white/5 px-4 py-3">
+          <span
+            className={cn(
+              "size-2 shrink-0 rounded-full",
+              s === "Shipped" ? "bg-success" : s === "In review" ? "bg-accent" : "bg-white/30",
+            )}
+            aria-hidden
+          />
+          <span className="flex-1">{t}</span>
+          <span className="text-[13px] text-white/65">{s}</span>
+        </li>
+      ))}
+    </ul>
+    <div className="mt-5 flex items-center gap-2 text-[13px] text-white/75" aria-label="Systems connected">
+      {["Your app", "API", "QuickBooks", "Email"].map((n, i) => (
+        <span key={n} className="flex items-center gap-2">
+          {i > 0 ? <span className="h-px w-4 bg-white/30" aria-hidden /> : null}
+          <span className="rounded-lg border border-white/15 px-2.5 py-1.5">{n}</span>
+        </span>
+      ))}
+    </div>
+  </Panel>
+);
+
+const Recruiting = () => (
+  <Panel title="Search: senior React developer" meta="Week 2" label="Illustration with sample data.">
+    <ul className="space-y-3 text-[15px]">
+      {[
+        ["Sourced", 140],
+        ["Screened", 38],
+        ["Skills test passed", 11],
+        ["Interviewed by us", 6],
+        ["Shortlisted for you", 3],
+      ].map(([t, n]) => (
+        <li key={String(t)}>
+          <div className="flex justify-between">
+            <span>{t}</span>
+            <span className="tabular text-white/75">{n}</span>
+          </div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-white/10">
+            <div
+              className={cn("h-full rounded-full", n === 3 ? "bg-signal" : "bg-accent")}
+              style={{ width: `${Math.max(4, (Number(n) / 140) * 100)}%` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Panel>
+);
+
 const VISUALS: Record<ServiceSlug, ReactNode> = {
+  "custom-software-development": <Software />,
+  recruitment: <Recruiting />,
   "dedicated-offshore-talent": <DailyReportMock compact className="border-white/12" />,
   "web-development": <Web />,
   "accounting-bookkeeping": <Accounting />,

@@ -18,21 +18,31 @@ import { getUser, ownSessions } from "@/server/users";
 
 export const metadata: Metadata = { title: "Profile" };
 
+function staffFacts(
+  me: Awaited<ReturnType<typeof getUser>>,
+  shift: { shiftStart: string; shiftEnd: string },
+): [string, string][] {
+  return [
+    ["Designation", me.designation ?? "-"],
+    ["Department", me.department ?? "-"],
+    ["Manager", me.manager?.name ?? "-"],
+    ["Joining date", formatISODate(me.joiningDate)],
+    ["Shift", `${me.shiftStart ?? shift.shiftStart} to ${me.shiftEnd ?? shift.shiftEnd}`],
+  ];
+}
+
 export default async function ProfilePage() {
-  const user = await requirePageUser();
+  const user = await requirePageUser({ allowClient: true });
   const [{ company, attendance }, me, sessions] = await Promise.all([
     getSettings(),
     getUser(user.id),
     ownSessions(user.id, user.sessionId),
   ]);
+  const isClient = user.role === "CLIENT";
   const facts: [string, string][] = [
-    ["Employee ID", me.employeeCode],
+    [isClient ? "Account ID" : "Employee ID", me.employeeCode],
     ["Email", me.email],
-    ["Designation", me.designation ?? "-"],
-    ["Department", me.department ?? "-"],
-    ["Manager", me.manager?.name ?? "-"],
-    ["Joining date", formatISODate(me.joiningDate)],
-    ["Shift", `${me.shiftStart ?? attendance.shiftStart} to ${me.shiftEnd ?? attendance.shiftEnd}`],
+    ...(isClient ? [] : staffFacts(me, attendance)),
   ];
   return (
     <>

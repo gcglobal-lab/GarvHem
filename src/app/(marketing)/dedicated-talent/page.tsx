@@ -22,14 +22,15 @@ import { QuoteLink } from "@/components/marketing/quote/QuoteLink";
 import { absolute, JsonLd, ORGANIZATION_ID, pageMeta } from "@/components/marketing/seo";
 import { Slashes } from "@/components/marketing/Slashes";
 import { TimezoneBand } from "@/components/marketing/TimezoneBand";
+import { VettingSteps } from "@/components/marketing/VettingSteps";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/config/faq";
 import { flagship } from "@/config/services";
 
 export const metadata: Metadata = pageMeta({
-  title: "Dedicated Talent: offshore staff from India",
+  title: "Dedicated remote team cost and savings calculator",
   description:
-    "For the cost of one local hire, get 3 to 4 dedicated professionals in India. Compare costs with the savings calculator for the USA and Canada.",
+    "For the cost of one local hire, get 3 to 4 dedicated remote professionals. Compare costs with the savings calculator.",
   path: "/dedicated-talent",
 });
 
@@ -42,7 +43,7 @@ const HANDLED = [
   {
     icon: Users,
     title: "HR",
-    text: "Contracts, leave, performance follow-up and everything an employer must do in India.",
+    text: "Contracts, leave, performance follow-up and everything an employer must do.",
   },
   {
     icon: Banknote,
@@ -115,7 +116,7 @@ export default function DedicatedTalentPage() {
     <>
       <PageHeader
         title="For the cost of one local hire, build a team of three or four"
-        intro="Skilled, English-fluent professionals in India, hired to your exact requirements and working only for you. GARVHEM is the employer. You are the boss."
+        intro="Skilled, English-fluent remote professionals, hired to your exact requirements and working only for you. GARVHEM is the employer. You are the boss."
         crumbs={[{ name: "Dedicated Talent", path: "/dedicated-talent" }]}
         actions={
           <>
@@ -175,7 +176,7 @@ export default function DedicatedTalentPage() {
       <Section>
         <Container>
           <SplitHeading title="They work while you work" className="mb-12">
-            India is on the other side of the clock, so we plan shifts around your day. Pick one to see the
+            Our team is on the other side of the clock, so we plan shifts around your day. Pick one to see the
             overlap.
           </SplitHeading>
           <div data-reveal="1">
@@ -223,6 +224,15 @@ export default function DedicatedTalentPage() {
         </Container>
       </Section>
 
+      <Section>
+        <Container>
+          <SplitHeading title="How we decide who you meet" className="mb-12 lg:mb-16">
+            Six checks before a profile reaches you. You make the final call.
+          </SplitHeading>
+          <VettingSteps />
+        </Container>
+      </Section>
+
       <Section tone="canvas">
         <Container>
           <SplitHeading title="Roles we hire for" className="mb-12">
@@ -240,9 +250,14 @@ export default function DedicatedTalentPage() {
               </div>
             ))}
           </div>
-          <Button asChild variant="primary" size="lg" className="mt-12">
-            <QuoteLink service="Dedicated Talent">Ask for a role</QuoteLink>
-          </Button>
+          <div className="mt-12 flex flex-col gap-3 min-[480px]:flex-row">
+            <Button asChild variant="primary" size="lg">
+              <Link href="/hire">Search all roles</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <QuoteLink service="Dedicated Talent">Ask for a role</QuoteLink>
+            </Button>
+          </div>
         </Container>
       </Section>
 
@@ -278,10 +293,6 @@ export default function DedicatedTalentPage() {
           description: flagship.metaDescription,
           url: absolute("/dedicated-talent"),
           provider: { "@type": "Organization", "@id": ORGANIZATION_ID() },
-          areaServed: [
-            { "@type": "Country", name: "United States" },
-            { "@type": "Country", name: "Canada" },
-          ],
         }}
       />
     </>

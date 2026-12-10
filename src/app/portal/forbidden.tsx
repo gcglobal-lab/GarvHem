@@ -11,7 +11,7 @@ export default function Forbidden() {
       description="Ask your administrator if you think you should."
       action={
         <Button asChild>
-          <Link href="/portal">Back to dashboard</Link>
+          <Link href="/portal">Back to home</Link>
         </Button>
       }
     />

@@ -25,7 +25,7 @@ export async function Footer() {
             <Logo tone="chrome" markClassName="h-11" wordClassName="h-4" />
           </Link>
           <p className="mt-6 max-w-xs leading-relaxed text-white/70">
-            {site.tagline} Technology and business services for companies in the USA and Canada.
+            {site.tagline} Technology and business services for growing companies.
           </p>
           {social.length ? (
             <ul className="mt-6 flex gap-2">
@@ -76,7 +76,7 @@ export async function Footer() {
             ))}
             <li>
               <Link href={LOGIN_HREF} prefetch={false} className={linkClass}>
-                Employee Login
+                Client and staff login
               </Link>
             </li>
           </ul>
@@ -117,9 +117,12 @@ export async function Footer() {
         </div>
       </Container>
       <Container className="flex flex-col gap-4 border-t border-white/10 py-7 text-sm text-white/65 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {year} {site.name}. All rights reserved.
-        </p>
+        <div className="space-y-1">
+          <p>
+            © {year} {company.legalName || site.name}. All rights reserved.
+          </p>
+          {company.registration ? <p>Registration no. {company.registration}</p> : null}
+        </div>
         <ul className="flex gap-6">
           {legalNav.map((i) => (
             <li key={i.href}>

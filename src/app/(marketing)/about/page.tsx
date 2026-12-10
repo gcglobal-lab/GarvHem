@@ -8,9 +8,9 @@ import { Slashes } from "@/components/marketing/Slashes";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "About",
+  title: "About GARVHEM, an offshore staffing company in India",
   description:
-    "GARVHEM is a technology and business services company based in India, founded by Hemant Singh to give US and Canadian companies reliable teams.",
+    "GARVHEM is a technology and business services company founded by Hemant Singh to give growing companies reliable remote teams.",
   path: "/about",
 });
 
@@ -39,7 +39,7 @@ export default function AboutPage() {
     <>
       <PageHeader
         title="A new company with an old-fashioned idea: do what you said you would do"
-        intro="GARVHEM is a technology and business services company based in India. We build dedicated teams and deliver projects for companies in the USA and Canada."
+        intro="GARVHEM is a technology and business services company. We build dedicated remote teams and deliver projects for growing companies."
         crumbs={[{ name: "About", path: "/about" }]}
       />
 
@@ -53,13 +53,13 @@ export default function AboutPage() {
             data-reveal="1"
           >
             <p>
-              Many companies in North America cannot find the people they need at a cost they can carry.
-              Offshore work looks like the answer, until a client meets an anonymous team, a vague invoice and
-              silence between status calls.
+              Many growing companies cannot find the people they need at a cost they can carry. Offshore work
+              looks like the answer, until a client meets an anonymous team, a vague invoice and silence
+              between status calls.
             </p>
             <p>
-              India has the people. What is often missing is the part around them: careful hiring, an employer
-              who looks after staff, secure systems, and a report every day that shows what was done.
+              The talent is out there. What is often missing is the part around them: careful hiring, an
+              employer who looks after staff, secure systems, and a report every day that shows what was done.
             </p>
             <p className="text-foreground">
               That part is our job. Clients get named professionals they chose themselves, in hours that suit
@@ -75,7 +75,7 @@ export default function AboutPage() {
           <div className="max-w-4xl" data-reveal>
             <h2 className="text-lg font-medium tracking-normal text-white/70">Our mission</h2>
             <p className="mt-5 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[1.14] font-semibold tracking-[-0.03em] text-balance">
-              Give every growing company access to a team it can trust, and give skilled people in India work
+              Give every growing company access to a team it can trust, and give skilled professionals work
               worth staying for.
             </p>
           </div>
@@ -113,19 +113,23 @@ export default function AboutPage() {
 
       <Section>
         <Container>
-          <SplitHeading title="Where we work" className="mb-12" />
+          <SplitHeading title="How we are set up" className="mb-12" />
           <dl className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3">
             {[
-              ["Our people", "India", "Recruiting, HR, payroll and delivery are run from India."],
               [
-                "Our clients",
-                "USA and Canada",
-                "Shifts, currencies and paperwork are set up for North America.",
+                "Our people",
+                "One in-house team",
+                "Recruiting, HR, payroll and delivery are run by GARVHEM itself.",
               ],
               [
-                "Coming later",
-                "UK and Australia",
-                "Enquiries are welcome now. We will tell you what we can support today.",
+                "Our clients",
+                "Growing companies",
+                "Shifts, currencies and paperwork are set up around each client.",
+              ],
+              [
+                "New markets",
+                "Just ask",
+                "Enquiries are welcome from anywhere. We will tell you what we can support today.",
               ],
             ].map(([k, v, t]) => (
               <div key={k} className="bg-surface p-8">

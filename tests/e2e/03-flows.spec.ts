@@ -5,7 +5,7 @@ import { idOf, isoDay, signIn, sql, watchErrors } from "./helpers";
 test("punch in, lunch, report, punch out; admin sees it", async ({ browser, page, context }) => {
   const errors = watchErrors(page);
   await signIn(context, "abhishek@garvhem.com");
-  await page.goto("/portal");
+  await page.goto("/portal/dashboard");
   const card = page.locator("section", { has: page.getByTestId("work-timer") });
   await expect(page.getByTestId("presence")).toHaveText("Not punched in");
   await expect(card.getByRole("button", { name: "Start Lunch" })).toBeDisabled();
@@ -30,7 +30,7 @@ test("punch in, lunch, report, punch out; admin sees it", async ({ browser, page
   await page.getByLabel("Details").fill("Checkout page");
   await page.getByLabel("Hours").fill("3.5");
   await page.getByRole("button", { name: "Submit and punch out" }).click();
-  await expect(page).toHaveURL(/\/portal$/);
+  await expect(page).toHaveURL(/\/portal\/dashboard$/);
   await expect(page.getByTestId("presence")).toHaveText("Punched out");
   await expect(page.getByText("Daily report: Submitted")).toBeVisible();
   expect(errors).toEqual([]);
@@ -53,7 +53,7 @@ test("punch in, lunch, report, punch out; admin sees it", async ({ browser, page
   await p.getByLabel("Add feedback").fill("Great work, thank you.");
   await p.getByRole("button", { name: "Send" }).click();
   await expect(p.getByText("Great work, thank you.")).toBeVisible();
-  await page.goto("/portal");
+  await page.goto("/portal/dashboard");
   await page.getByRole("button", { name: /Notifications, \d+ unread/ }).click();
   await expect(page.getByText(/Hemant Singh commented on the/)).toBeVisible();
 });
@@ -61,7 +61,7 @@ test("punch in, lunch, report, punch out; admin sees it", async ({ browser, page
 test("punch rules: no double punch, lunch overrun flagged, auto end of lunch", async ({ context }) => {
   await signIn(context, "yuvraj@garvhem.com");
   const page = await context.newPage();
-  await page.goto("/portal");
+  await page.goto("/portal/dashboard");
   await page.getByRole("button", { name: "Punch In", exact: true }).click();
   await expect(page.getByTestId("presence")).toHaveText("Working");
   // a second tab that still shows the old state must not be able to punch in twice

@@ -11,7 +11,7 @@ const ROWS: { label: string; local: string; garvhem: string }[] = [
   {
     label: "Payroll and HR",
     local: "You run it, with taxes and benefits",
-    garvhem: "Handled by us, in India",
+    garvhem: "Handled by us",
   },
   { label: "Equipment and workspace", local: "You buy, set up and replace", garvhem: "Included" },
   { label: "Visibility", local: "Depends on the manager", garvhem: "Recorded hours and a report every day" },
@@ -105,7 +105,7 @@ export function ComparisonTable() {
           </tbody>
         </Table>
       </div>
-      <p className="mt-4 text-[13px] text-muted">Illustrative US figures. {PRICING_DISCLAIMER}</p>
+      <p className="mt-4 text-[13px] text-muted">Illustrative figures in USD. {PRICING_DISCLAIMER}</p>
     </div>
   );
 }

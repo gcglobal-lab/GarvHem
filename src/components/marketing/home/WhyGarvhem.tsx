@@ -16,7 +16,7 @@ const FEATURES = [
   {
     icon: FileText,
     title: "Daily reports",
-    text: "Tasks, hours and blockers in your inbox every working day, before your morning starts.",
+    text: "Tasks, hours and blockers in your workspace every working day, before your morning starts.",
   },
   {
     icon: ScanSearch,

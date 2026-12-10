@@ -68,11 +68,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 /* ── For Server Actions and Route Handlers: throw ─────────────────────────── */
 
-export async function requireUser(opts: { allowPasswordChange?: boolean } = {}): Promise<CurrentUser> {
+type UserOptions = {
+  allowPasswordChange?: boolean;
+  /** Client accounts are refused everywhere unless the caller opts in. */
+  allowClient?: boolean;
+};
+
+export async function requireUser(opts: UserOptions = {}): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) throw new AppError("UNAUTHENTICATED", "Your session has ended. Please sign in again.");
   if (user.mustChangePassword && !opts.allowPasswordChange)
     throw new AppError("PASSWORD_CHANGE_REQUIRED", "Change your temporary password first.");
+  if (user.role === "CLIENT" && !opts.allowClient) throw forbiddenError();
   return user;
 }
 
@@ -84,13 +91,14 @@ export async function requirePermission(...permissions: Permission[]): Promise<C
 
 /* ── For pages and layouts: redirect, or answer 403 ───────────────────────── */
 
-export async function requirePageUser(opts: { allowPasswordChange?: boolean } = {}): Promise<CurrentUser> {
+export async function requirePageUser(opts: UserOptions = {}): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
     const path = safeNext((await headers()).get("x-pathname"));
     redirect(`/api/auth/expired?next=${encodeURIComponent(path)}`);
   }
   if (user.mustChangePassword && !opts.allowPasswordChange) redirect("/change-password");
+  if (user.role === "CLIENT" && !opts.allowClient) forbidden();
   return user;
 }
 

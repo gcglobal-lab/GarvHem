@@ -9,8 +9,8 @@
 export const PRICING_DISCLAIMER = "Estimates only, actual pricing depends on role and requirements.";
 
 export const PRICING_COUNTRIES = {
-  USA: { label: "United States", currency: "USD", locale: "en-US", onCost: 1.28 },
-  Canada: { label: "Canada", currency: "CAD", locale: "en-CA", onCost: 1.25 },
+  USA: { label: "USD", currency: "USD", locale: "en-US", onCost: 1.28 },
+  Canada: { label: "CAD", currency: "CAD", locale: "en-CA", onCost: 1.25 },
 } as const;
 export type PricingCountry = keyof typeof PRICING_COUNTRIES;
 

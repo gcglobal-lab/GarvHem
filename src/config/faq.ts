@@ -19,7 +19,12 @@ export const faqs: FaqItem[] = [
   {
     question: "Will the team work during our business hours?",
     answer:
-      "Yes. India is 9.5 to 12.5 hours ahead of mainland US and Canadian time zones in summer, so we run afternoon and evening shifts in India to overlap your day. A 6:30 PM start in India is 9:00 AM Eastern in summer. You choose full overlap, a few shared hours, or overnight work that is ready when you log in.",
+      "Yes. We run afternoon, evening and late shifts so the team overlaps your working day. You choose full overlap, a few shared hours, or overnight work that is ready when you log in.",
+  },
+  {
+    question: "How do I see what my team is doing?",
+    answer:
+      "You get a login to a private workspace for your project. It shows each person's tasks and their status, the daily work report they send at the end of the day, and one message thread with your team and our support. We can add logins for your managers as well.",
   },
   {
     question: "What if someone is not the right fit?",

@@ -30,6 +30,9 @@ function contentSecurityPolicy(nonce: string) {
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
+const isClientPage = (path: string) =>
+  path === "/portal" || isUnder(path, "/portal/w") || isUnder(path, "/portal/profile");
+
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const nonce = btoa(crypto.randomUUID());
@@ -73,7 +76,13 @@ export async function proxy(req: NextRequest) {
       }
       if (canRefresh) return finish(toRefresh(req, next));
       return finish(NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(next)}`, req.url), 303));
-    } else if (claims.role === "EMPLOYEE" && isUnder(pathname, "/api/portal/admin")) {
+    } else if (claims.role === "CLIENT" && isUnder(pathname, "/portal") && !isClientPage(pathname)) {
+      // Staff pages refuse clients on their own too; this only sends a stray link home.
+      return finish(NextResponse.redirect(new URL("/portal", req.url), 303));
+    } else if (
+      (claims.role === "EMPLOYEE" || claims.role === "CLIENT") &&
+      isUnder(pathname, "/api/portal/admin")
+    ) {
       return finish(
         NextResponse.json(
           { ok: false, error: "You do not have permission to do that.", code: "FORBIDDEN" },

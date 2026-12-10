@@ -1,5 +1,5 @@
 /** Central RBAC map. Never check roles elsewhere: ask for a permission. */
-export type RoleName = "ADMIN" | "MANAGER" | "EMPLOYEE";
+export type RoleName = "ADMIN" | "MANAGER" | "EMPLOYEE" | "CLIENT";
 
 export const PERMISSIONS = [
   "own.attendance",
@@ -16,6 +16,7 @@ export const PERMISSIONS = [
   "leads.view",
   "leads.manage",
   "users.manage",
+  "workspaces.manage",
   "settings.manage",
   "audit.view",
 ] as const;
@@ -25,6 +26,8 @@ const OWN: Permission[] = ["own.attendance", "own.leaves", "own.tasks", "own.rep
 
 const ROLE_DEFAULTS: Record<RoleName, readonly Permission[]> = {
   EMPLOYEE: OWN,
+  /** Nothing company-wide: a client only reaches its own workspace, checked object by object. */
+  CLIENT: [],
   MANAGER: [
     ...OWN,
     "team.attendance.view",

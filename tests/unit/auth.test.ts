@@ -161,3 +161,9 @@ describe("login input", () => {
     );
   });
 });
+
+describe("client accounts", () => {
+  it("hold no company-wide permission, whatever the toggles", () => {
+    expect(effectivePermissions("CLIENT", ["leads.view", "team.attendance.edit"]).size).toBe(0);
+  });
+});

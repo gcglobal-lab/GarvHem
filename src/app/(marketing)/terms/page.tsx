@@ -66,11 +66,11 @@ export default async function TermsPage() {
     },
     {
       id: "portal",
-      title: "Employee portal",
+      title: "The portal",
       body: (
         <p>
-          The portal is for GARVHEM staff only. Accounts are personal. Activity is recorded for security and
-          payroll.
+          The portal is for GARVHEM staff and clients. Accounts are personal. Activity is recorded, and
+          GARVHEM administrators can view workspaces and their messages for support, supervision and security.
         </p>
       ),
     },

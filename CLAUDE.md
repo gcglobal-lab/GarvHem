@@ -1,6 +1,6 @@
 # GARVHEM: project guide
 
-Marketing site + HR/operations portal for GARVHEM. Source of truth for scope: the build brief
+Marketing site + client management portal (with the older HR pages) for GARVHEM. Source of truth for scope: the build brief
 (summarised here). Every change follows this file. **Schema, auth and the permission layer are owned
 by the main agent: nobody changes them without updating this file.**
 
@@ -25,7 +25,7 @@ Vitest, Playwright.
 ```
 src/app/(marketing)   public pages, Navbar/Footer layout
 src/app/(auth)        login, change-password, forgot/reset password
-src/app/portal        protected shell; employee pages + admin/*
+src/app/portal        protected shell; page.tsx is the landing, w/[id] a client base, (me) staff pages, admin/*
 src/app/api           auth/*, leads, portal/*, cron/*
 src/actions           Server Actions (thin; every one uses createAction)
 src/server            domain services; *-math.ts files are pure and unit-tested
@@ -65,7 +65,11 @@ tests/unit, tests/e2e
 | own.attendance / own.leaves / own.tasks / own.reports                             | yes      | yes                | yes   |
 | team.attendance.view, leaves.approve, tasks.create, tasks.assign, reports.viewAll | no       | yes                | yes   |
 | team.attendance.edit, leaves.adjustBalance, leads.view, leads.manage              | no       | configurable (off) | yes   |
-| users.manage, settings.manage, audit.view                                         | no       | no                 | yes   |
+| users.manage, settings.manage, audit.view, workspaces.manage                      | no       | no                 | yes   |
+
+The fourth role, `CLIENT`, holds **no permission at all**. `requireUser`, `requirePageUser` and `createAction` refuse it
+unless the call says `allowClient: true`, and `src/proxy.ts` sends it back to `/portal` from any staff page. Inside a
+base, access comes from `src/server/workspaces.ts` only: the client's members, the people on its seats, and admins.
 
 `users.manage` marks company-wide accounts. Managers see direct reports only while
 `settings.team.managerTeamScope` is on (default). Nobody but an admin acts on their own records.
@@ -103,4 +107,13 @@ tests/unit, tests/e2e
 - **Remote database TLS is verified** by default; Supabase's root CA is bundled.
 - **Client IP** is trusted on Vercel or with `TRUST_PROXY=true` only; otherwise IP limits share one larger bucket.
 - **zod runs `jitless`** because the CSP forbids eval; the lead form loads zod on first interaction.
+- **A client base is a `Workspace`**. Its logins are `WorkspaceMember`s; its people sit on `Seat`s. The code name, tasks
+  and reports belong to the seat, so a replacement inherits them. One person holds one seat; one client login, one base.
+- **Real names never reach a client or a teammate.** They are added only when the viewer is an admin; new code that
+  returns people from a base must do the same.
+- **Admins view a base silently** (nothing shows they looked); privacy and terms say that admins can. When an admin
+  writes, the message is signed GARVHEM.
+- **`/portal` is the landing**: the client map for admins, their own base for clients and placed staff. The old dashboard
+  is `/portal/dashboard`.
+- **Attendance and leave are out of the navigation** because they are moving to another project. Pages and data remain.
 - **XLSX export** was optional in the brief and is not included; CSV opens in Excel.

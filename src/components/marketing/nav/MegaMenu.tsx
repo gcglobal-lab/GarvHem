@@ -35,7 +35,7 @@ export function MegaMenu({ services }: { services: MenuService[] }) {
   };
   const hideSoon = () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(false), 140);
+    timer.current = window.setTimeout(() => setOpen(false), 180);
   };
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export function MegaMenu({ services }: { services: MenuService[] }) {
         <Link
           href="/services"
           aria-current={pathname === "/services" ? "page" : undefined}
-          className="rounded-lg py-2 pl-3 text-sm font-medium text-white/80 transition-colors hover:text-white aria-[current=page]:text-white"
+          className="relative z-10 rounded-full py-2 pl-3.5 text-sm font-medium text-foreground/75 transition-colors duration-200 hover:text-foreground aria-[current=page]:text-foreground"
         >
           Services
         </Link>
@@ -102,7 +102,7 @@ export function MegaMenu({ services }: { services: MenuService[] }) {
           aria-controls="services-menu"
           aria-label="Services menu"
           onClick={() => (open ? setOpen(false) : show())}
-          className="grid size-8 place-items-center rounded-lg text-white/80 hover:text-white"
+          className="relative z-10 mr-1 grid size-8 place-items-center rounded-full text-foreground/75 transition-colors hover:text-foreground"
         >
           <ChevronDown
             className={cn("size-4 transition-transform duration-200", open && "rotate-180")}
@@ -115,53 +115,58 @@ export function MegaMenu({ services }: { services: MenuService[] }) {
         id="services-menu"
         ref={panel}
         hidden={!open}
-        className="absolute inset-x-0 top-full px-5 pt-2 sm:px-8"
+        className="pointer-events-none absolute inset-x-0 top-full px-5 sm:px-8"
       >
-        <div className="mx-auto grid max-w-[76rem] animate-pop-in grid-cols-[19rem_1fr] overflow-hidden rounded-2xl border border-white/12 bg-ink-900 shadow-lift">
-          <Link
-            href={`/services/${flagship.slug}`}
-            className="group relative flex flex-col justify-between overflow-hidden bg-ink-950 p-6 focus-visible:-outline-offset-2"
-          >
-            <Slashes />
-            <span className="relative">
-              <FlagIcon className="size-6 text-white" aria-hidden />
-              <span className="mt-5 block font-display text-xl font-semibold tracking-tight">
-                {flagship.name}
+        {/* Only the card (and the small gap above it) counts as inside the menu, so leaving the card closes it. */}
+        <div className="pointer-events-auto mx-auto max-w-[76rem] pt-2">
+          <div className="dark grid animate-pop-in grid-cols-[19rem_1fr] overflow-hidden rounded-2xl border border-white/12 bg-ink-900 text-white shadow-lift">
+            <Link
+              href={`/services/${flagship.slug}`}
+              className="group relative flex flex-col justify-between overflow-hidden bg-ink-950 p-6 focus-visible:-outline-offset-2"
+            >
+              <Slashes />
+              <span className="relative">
+                <FlagIcon className="size-6 text-white" aria-hidden />
+                <span className="mt-5 block font-display text-xl font-semibold tracking-tight">
+                  {flagship.name}
+                </span>
+                <span className="mt-2 block text-sm leading-relaxed text-white/75">{flagship.summary}</span>
               </span>
-              <span className="mt-2 block text-sm leading-relaxed text-white/75">{flagship.summary}</span>
-            </span>
-            <span className="relative mt-8 inline-flex items-center gap-2 text-sm font-medium">
-              See how it works
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-            </span>
-          </Link>
-          <div className="p-4">
-            <ul className="grid grid-cols-2 gap-1">
-              {serviceMenu.map((s) => {
-                const Icon = SERVICE_ICONS[s.icon];
-                return (
-                  <li key={s.slug}>
-                    <Link
-                      href={`/services/${s.slug}`}
-                      className="flex gap-4 rounded-xl p-4 transition-colors hover:bg-white/6"
-                    >
-                      <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
-                      <span>
-                        <span className="block text-[15px] font-medium">{s.name}</span>
-                        <span className="mt-1 block text-[13px] leading-snug text-white/65">{s.summary}</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-3 flex items-center justify-between border-t border-white/10 px-4 pt-4 pb-1 text-sm">
-              <Link href="/services" className="rounded font-medium hover:underline">
-                All services
-              </Link>
-              <Link href="/industries" className="rounded text-white/70 hover:text-white hover:underline">
-                Industries we work with
-              </Link>
+              <span className="relative mt-8 inline-flex items-center gap-2 text-sm font-medium">
+                See how it works
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              </span>
+            </Link>
+            <div className="p-4">
+              <ul className="grid grid-cols-2 gap-1">
+                {serviceMenu.map((s) => {
+                  const Icon = SERVICE_ICONS[s.icon];
+                  return (
+                    <li key={s.slug}>
+                      <Link
+                        href={`/services/${s.slug}`}
+                        className="flex gap-4 rounded-xl p-4 transition-colors hover:bg-white/6"
+                      >
+                        <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+                        <span>
+                          <span className="block text-[15px] font-medium">{s.name}</span>
+                          <span className="mt-1 block text-[13px] leading-snug text-white/65">
+                            {s.summary}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-3 flex items-center justify-between border-t border-white/10 px-4 pt-4 pb-1 text-sm">
+                <Link href="/services" className="rounded font-medium hover:underline">
+                  All services
+                </Link>
+                <Link href="/industries" className="rounded text-white/70 hover:text-white hover:underline">
+                  Industries we work with
+                </Link>
+              </div>
             </div>
           </div>
         </div>

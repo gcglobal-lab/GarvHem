@@ -424,7 +424,10 @@ export async function adjustBalance(input: z.output<typeof adjustBalanceSchema>,
 /** Credits the yearly quota once per person and type, plus optional carry-forward. Safe to repeat. */
 export async function bulkAllocate(input: { year: number; carryForward: boolean }, ctx: ActionContext) {
   const [users, types] = await Promise.all([
-    db.user.findMany({ where: { isActive: true }, select: { id: true } }),
+    db.user.findMany({
+      where: { isActive: true, role: { not: "CLIENT" } },
+      select: { id: true },
+    }),
     db.leaveType.findMany({ where: { isActive: true, isUnlimited: false } }),
   ]);
   return db.$transaction(

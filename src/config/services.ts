@@ -1,8 +1,11 @@
 import type { LEAD_SERVICES } from "@/lib/validators/lead-options";
 
 export type LeadServiceName = (typeof LEAD_SERVICES)[number];
-export type ServiceIcon = "globe" | "calculator" | "cloud" | "monitor" | "compass" | "users" | "sparkles";
+export type ServiceIcon =
+  "globe" | "calculator" | "cloud" | "monitor" | "compass" | "users" | "sparkles" | "code" | "search";
 export type ServiceSlug =
+  | "custom-software-development"
+  | "recruitment"
   | "web-development"
   | "accounting-bookkeeping"
   | "cloud-services"
@@ -43,13 +46,13 @@ export const services: Service[] = [
     shortName: "Dedicated talent",
     icon: "users",
     leadService: "Dedicated Talent",
-    summary: "Full-time professionals in India, hired to your exact requirements and managed by us.",
-    metaTitle: "Dedicated offshore talent from India",
+    summary: "Full-time remote professionals, hired to your exact requirements and managed by us.",
+    metaTitle: "Dedicated offshore staff from India",
     metaDescription:
-      "Hire dedicated professionals in India for the USA and Canada. GARVHEM handles recruiting, HR, payroll, equipment, attendance and daily reports.",
+      "Hire dedicated offshore staff from India, full time and only for you. GARVHEM handles recruiting, HR, payroll, equipment, attendance and daily reports.",
     headline: "Hire 3 to 4 dedicated professionals for the cost of one local hire",
     intro:
-      "You tell us the role. We recruit, test and interview in India, you approve the person, and they work only for you. GARVHEM takes care of HR, payroll, equipment, attendance and a report every working day.",
+      "You tell us the role. We recruit, test and interview, you approve the person, and they work only for you. GARVHEM takes care of HR, payroll, equipment, attendance and a report every working day.",
     scope: [
       {
         title: "Recruiting to your brief",
@@ -60,8 +63,8 @@ export const services: Service[] = [
         text: "Skills tests, English assessment and a structured interview before you see a profile.",
       },
       {
-        title: "HR and payroll in India",
-        text: "Contracts, salaries, statutory benefits and leave are our job, under Indian law.",
+        title: "HR and payroll",
+        text: "Contracts, salaries, statutory benefits and leave are our job, under local employment law.",
       },
       {
         title: "Equipment and workspace",
@@ -110,7 +113,205 @@ export const services: Service[] = [
         answer: "You do. Intellectual property is assigned to you in the service agreement.",
       },
     ],
-    related: ["web-development", "accounting-bookkeeping", "it-support"],
+    related: ["recruitment", "custom-software-development", "web-development"],
+  },
+  {
+    slug: "custom-software-development",
+    name: "Custom Software Development",
+    shortName: "Custom software",
+    icon: "code",
+    leadService: "Custom Software Development",
+    summary:
+      "Software built around how your company works: portals, internal tools, automation and integrations.",
+    metaTitle: "Custom software development company in India",
+    metaDescription:
+      "Custom software built in India for US and Canadian companies: internal tools, client portals, workflow automation, integrations and AI features. You own the code.",
+    headline: "Software built for the way your company actually works",
+    intro:
+      "Off-the-shelf tools make you change your process to fit them. We do it the other way round. We learn how your team works, then design, build and support software that fits: an internal tool, a client portal, an automation or a full product. You own the code from the first commit.",
+    scope: [
+      {
+        title: "Internal tools and portals",
+        text: "HR, operations, inventory, scheduling and approval systems that replace spreadsheets and email chains.",
+      },
+      {
+        title: "Client-facing products",
+        text: "Customer portals, booking, quoting and self-service apps on web and mobile.",
+      },
+      {
+        title: "Workflow automation",
+        text: "Repetitive steps between your tools done by software, with logs and alerts when something fails.",
+      },
+      {
+        title: "Integrations and APIs",
+        text: "QuickBooks, Xero, HubSpot, Salesforce, Shopify, Stripe and your own systems talking to each other.",
+      },
+      {
+        title: "AI features",
+        text: "Document reading, search over your own data, drafting and classification, with a person kept in the loop.",
+      },
+      {
+        title: "Legacy modernization",
+        text: "Old Access, Excel or desktop systems rebuilt on the web, migrated in stages without stopping work.",
+      },
+    ],
+    fit: [
+      "Your team works around the software instead of with it",
+      "Data is typed into two or three systems by hand",
+      "A SaaS subscription charges per seat for features you do not use",
+      "You have a product idea and need a team to build it",
+    ],
+    steps: [
+      {
+        title: "Discover",
+        text: "We sit with the people who will use it, map the process and write down what success looks like.",
+      },
+      {
+        title: "Prototype",
+        text: "Clickable screens you can try before any code is written, so changes cost little.",
+      },
+      {
+        title: "Build",
+        text: "Two-week cycles with a working demo at the end of each, on a staging link you can open any day.",
+      },
+      {
+        title: "Launch",
+        text: "Data migration, testing with real users, training and a written guide for your team.",
+      },
+      {
+        title: "Support",
+        text: "A monthly care plan, a dedicated developer on your team, or a clean handover. Your choice.",
+      },
+    ],
+    engagement: [
+      {
+        title: "Fixed-price build",
+        text: "A written scope, price and timeline once the prototype is agreed.",
+      },
+      {
+        title: "Dedicated product team",
+        text: "Developers, a designer and a QA engineer working only on your roadmap, billed monthly.",
+      },
+      {
+        title: "Build, then hire",
+        text: "We build version one, then hire and train the people who will run and extend it for you.",
+      },
+    ],
+    tools: [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Python",
+      "PostgreSQL",
+      "React Native",
+      "Flutter",
+      "AWS",
+      "Azure",
+    ],
+    faqs: [
+      {
+        question: "Who owns the code?",
+        answer:
+          "You do. The repository, the cloud accounts and the domain are in your name from the start, and intellectual property is assigned to you in the agreement.",
+      },
+      {
+        question: "Do you build software you use yourselves?",
+        answer:
+          "Yes. GARVHEM runs its own attendance, leave, task and daily report system, which our team built. The same people and practices go into client work.",
+      },
+      {
+        question: "What if our needs change halfway through?",
+        answer:
+          "They usually do. Because we deliver in two-week cycles, a change is a conversation about priorities, not a renegotiation. We tell you the effect on cost and date before anything changes.",
+      },
+      {
+        question: "Can our own developers work alongside yours?",
+        answer:
+          "Yes. We work in your repository, follow your review process and document as we go, so either team can carry on.",
+      },
+    ],
+    related: ["dedicated-offshore-talent", "web-development", "cloud-services"],
+  },
+  {
+    slug: "recruitment",
+    name: "Recruitment & Direct Hire",
+    shortName: "Recruitment",
+    icon: "search",
+    leadService: "Recruitment & Direct Hire",
+    summary: "We find, test and shortlist the right person. You hire them on your own payroll.",
+    metaTitle: "Offshore recruitment and direct hire in India",
+    metaDescription:
+      "Recruit skilled professionals in India to employ directly: sourcing, skills tests, interviews, offers and joining support, with the fee agreed up front.",
+    headline: "The right person, found for you. Employed by you.",
+    intro:
+      "Some companies want a GARVHEM-managed employee. Others want their own. If you have your own entity or an employer of record where the person will work, or plan to, we run the whole search: sourcing, testing, interviews and the offer. You make the final decision and the person joins your payroll.",
+    scope: [
+      {
+        title: "Search to your brief",
+        text: "Skills, experience, salary range, hours and culture written down before we contact anyone.",
+      },
+      {
+        title: "Sourcing",
+        text: "Job boards, professional networks, referrals and direct approaches to people who are not looking.",
+      },
+      {
+        title: "Skills testing",
+        text: "Practical tests designed for the role, plus spoken and written English.",
+      },
+      {
+        title: "Structured interviews",
+        text: "The same questions for every candidate and written notes you can compare side by side.",
+      },
+      {
+        title: "Offer and joining",
+        text: "Salary benchmarking, offer letters, background checks and follow-up until day one.",
+      },
+      {
+        title: "Team building",
+        text: "Several roles at once for a new office, a capability centre or a growing department.",
+      },
+    ],
+    fit: [
+      "You already have your own entity or an employer of record where the hire will work",
+      "You are setting up an offshore team or capability centre",
+      "You want a managed hire now and the option to employ them later",
+      "Your local recruiters do not know the offshore talent market",
+    ],
+    steps: [
+      { title: "Brief", text: "A call to agree the role, must-haves, salary range and timeline." },
+      { title: "Search", text: "We source and screen, and send you a weekly update on the pipeline." },
+      { title: "Shortlist", text: "Tested candidates with interview notes and salary expectations." },
+      { title: "Decide", text: "You interview and choose. We handle references and the offer." },
+      { title: "Join", text: "We stay in touch with the person until their first day and after." },
+    ],
+    engagement: [
+      { title: "Single role", text: "One search, with the fee agreed in writing before we start." },
+      { title: "Team hiring", text: "Several roles at once, at a lower fee per hire." },
+      {
+        title: "Managed first, then direct",
+        text: "Start with a GARVHEM-managed professional and move them to your payroll later on agreed terms.",
+      },
+    ],
+    tools: ["LinkedIn", "Naukri", "Indeed", "HackerRank", "Google Workspace", "Zoom"],
+    faqs: [
+      {
+        question: "What is the difference from Dedicated Talent?",
+        answer:
+          "With Dedicated Talent, GARVHEM employs the person and handles HR, payroll and equipment. With Recruitment, we find the person and you employ them directly.",
+      },
+      {
+        question: "Do we need our own company to hire through you?",
+        answer:
+          "To employ someone directly, yes, or an employer of record. If you have neither, Dedicated Talent gives you the same person without setting anything up.",
+      },
+      {
+        question: "Can you hire for roles in our own office?",
+        answer:
+          "Our recruiting team specialises in remote and offshore hiring. For roles based in your own office we will tell you so and suggest someone who can help.",
+      },
+    ],
+    related: ["dedicated-offshore-talent", "custom-software-development", "it-consulting"],
   },
   {
     slug: "web-development",
@@ -119,9 +320,9 @@ export const services: Service[] = [
     icon: "globe",
     leadService: "Website & Web App Development",
     summary: "Business sites, online stores, custom web apps and the care they need after launch.",
-    metaTitle: "Website and web app development",
+    metaTitle: "Website and web app development company",
     metaDescription:
-      "Business websites, e-commerce, custom web apps, landing pages and maintenance for companies in the USA and Canada, built by GARVHEM in India.",
+      "Business websites, Shopify and WordPress stores, custom web apps, landing pages and maintenance, built in India by GARVHEM for growing companies.",
     headline: "Websites and web apps that load fast and earn their keep",
     intro:
       "We design, build and look after websites for companies that need them to work: to bring in enquiries, sell products or run part of the business. Fixed scope, fixed price and a staging link you can open any day.",
@@ -205,9 +406,9 @@ export const services: Service[] = [
     icon: "calculator",
     leadService: "Accounting & Bookkeeping",
     summary: "Clean monthly books, AP and AR, reconciliation and reports in QuickBooks or Xero.",
-    metaTitle: "Accounting and bookkeeping services",
+    metaTitle: "Outsourced bookkeeping and accounting services",
     metaDescription:
-      "Bookkeeping, accounts payable and receivable, reconciliation, payroll support and reporting in QuickBooks and Xero for US and Canadian businesses.",
+      "Outsourced bookkeeping from India in QuickBooks and Xero: reconciliation, payables, receivables, payroll support and month-end reports for growing businesses.",
     headline: "Books that are closed on time, every month",
     intro:
       "A bookkeeper in our team records, reconciles and reports, so you or your CPA open a file that is already clean. We work inside your QuickBooks or Xero and document every assumption.",
@@ -275,9 +476,9 @@ export const services: Service[] = [
     icon: "cloud",
     leadService: "Cloud Services",
     summary: "AWS, Azure and Google Cloud: setup, migration, DevOps, monitoring and lower bills.",
-    metaTitle: "Cloud services on AWS, Azure and Google Cloud",
+    metaTitle: "Cloud and DevOps services on AWS, Azure and GCP",
     metaDescription:
-      "Cloud setup, migration, DevOps, monitoring and cost optimization on AWS, Azure and Google Cloud for US and Canadian companies.",
+      "Remote cloud and DevOps engineers for setup, migration, CI/CD, monitoring and cost optimization on AWS, Azure and Google Cloud.",
     headline: "Cloud that is secure, watched and not overpriced",
     intro:
       "We set up cloud accounts properly, move workloads with a rollback plan, automate deployments and keep an eye on uptime and spend. Everything is written down and in code, so you are never locked to us.",
@@ -346,9 +547,9 @@ export const services: Service[] = [
     icon: "monitor",
     leadService: "Computer Operations & IT Support",
     summary: "Remote IT support, system administration, back-office operations and data processing.",
-    metaTitle: "IT support and computer operations",
+    metaTitle: "Outsourced IT support and help desk services",
     metaDescription:
-      "Remote IT support, system administration, back-office computer operations, data entry and processing for teams in the USA and Canada.",
+      "Remote help desk, system administration, Microsoft 365 admin, data entry and back-office operations, covering your business hours from India.",
     headline: "The daily computer work, handled",
     intro:
       "Help desk tickets, new laptops, user accounts, spreadsheets, forms and records: the work that keeps a company running and takes the most time. Our team does it remotely, in your hours, with a log of everything completed.",
@@ -403,8 +604,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: "Can you cover our evenings or weekends?",
-        answer:
-          "Yes. Evening in North America is daytime in India, so after-hours cover is straightforward to arrange.",
+        answer: "Yes. Your evening is our working day, so after-hours cover is straightforward to arrange.",
       },
       {
         question: "How do you check accuracy?",
@@ -421,9 +621,9 @@ export const services: Service[] = [
     icon: "compass",
     leadService: "IT / Computer Consulting",
     summary: "Technology strategy, audits, tool selection and a practical plan to modernize.",
-    metaTitle: "IT and computer consulting",
+    metaTitle: "IT consulting for small and mid-size companies",
     metaDescription:
-      "Technology strategy, IT audits, software selection and digital transformation planning for small and mid-size companies in the USA and Canada.",
+      "Technology strategy, IT audits, software selection and digital transformation planning for small and mid-size companies.",
     headline: "Straight answers on what to fix, buy and drop",
     intro:
       "We look at your systems, your costs and how work really gets done, then give you a short plan in plain English. No vendor commissions, and no slide deck that ends in a drawer.",
@@ -538,7 +738,7 @@ export const services: Service[] = [
         answer: "Work we cannot do well, and anything illegal, deceptive or unsafe for your data.",
       },
     ],
-    related: ["dedicated-offshore-talent", "it-consulting", "web-development"],
+    related: ["dedicated-offshore-talent", "custom-software-development", "it-consulting"],
   },
 ];
 

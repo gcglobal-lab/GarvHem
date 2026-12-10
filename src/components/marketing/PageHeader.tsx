@@ -13,6 +13,7 @@ export function PageHeader({
   actions,
   aside,
   compact,
+  headingAs: Heading = "h1",
 }: {
   title: ReactNode;
   intro?: ReactNode;
@@ -21,6 +22,8 @@ export function PageHeader({
   actions?: ReactNode;
   aside?: ReactNode;
   compact?: boolean;
+  /** "h2" when another section above it carries the page heading. */
+  headingAs?: "h1" | "h2";
 }) {
   const trail = [{ name: "Home", path: "/" }, ...crumbs];
   return (
@@ -28,7 +31,7 @@ export function PageHeader({
       <Slashes variant="header" />
       <Container
         className={cn(
-          "relative pt-32 sm:pt-40",
+          Heading === "h1" ? "relative pt-32 sm:pt-40" : "relative pt-20 sm:pt-24 lg:pt-28",
           compact ? "pb-14 sm:pb-16" : "pb-20 sm:pb-24 lg:pb-28",
           aside && "grid items-center gap-14 lg:grid-cols-12 lg:gap-12",
         )}
@@ -50,9 +53,9 @@ export function PageHeader({
               ))}
             </ol>
           </nav>
-          <h1 className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
+          <Heading className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
             {title}
-          </h1>
+          </Heading>
           {intro ? (
             <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-white/80 sm:text-xl">{intro}</p>
           ) : null}

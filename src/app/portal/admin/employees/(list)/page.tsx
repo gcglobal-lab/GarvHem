@@ -11,14 +11,14 @@ import { Avatar, EmptyState, Table, Td, Th } from "@/components/ui/misc";
 import { requirePagePermission } from "@/lib/auth/guards";
 import { flatParams, type SearchParams } from "@/lib/page";
 import { timeAgo, workDateOf } from "@/lib/time";
-import { userFilterSchema } from "@/lib/validators/users";
+import { ROLES, userFilterSchema } from "@/lib/validators/users";
 import { listLeaveTypes } from "@/server/leaves";
 import { getSettings } from "@/server/settings";
 import { listDepartments, listManagers, listUsers, suggestEmployeeCode } from "@/server/users";
 
 export const metadata: Metadata = { title: "Employees" };
 
-const ROLE = { ADMIN: "Admin", MANAGER: "Manager", EMPLOYEE: "Employee" } as const;
+const ROLE = { ADMIN: "Admin", MANAGER: "Manager", EMPLOYEE: "Employee", CLIENT: "Client" } as const;
 
 export default async function EmployeesPage({ searchParams }: { searchParams: SearchParams }) {
   await requirePagePermission("users.manage");
@@ -59,9 +59,9 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Se
         />
         <Select name="role" defaultValue={filter.role} aria-label="Role" className="sm:w-36">
           <option value="">Any role</option>
-          {Object.entries(ROLE).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {ROLE[r]}
             </option>
           ))}
         </Select>

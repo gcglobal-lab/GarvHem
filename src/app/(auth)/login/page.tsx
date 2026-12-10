@@ -7,8 +7,8 @@ import { isEmailConfigured } from "@/lib/env";
 import { safeNext } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Employee login",
-  description: "Sign in to the GARVHEM employee portal.",
+  title: "Login",
+  description: "Sign in to the GARVHEM portal for clients and staff.",
   robots: { index: false, follow: false },
 };
 

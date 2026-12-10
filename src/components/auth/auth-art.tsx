@@ -58,7 +58,7 @@ export function AuthArt() {
           One place for your day, your team and your work.
         </p>
         <p className="mt-2 max-w-xs text-sm text-white/70">
-          Attendance, leave, tasks and daily reports for the GARVHEM team.
+          Tasks, messages and daily work reports for every client and team.
         </p>
       </div>
     </div>

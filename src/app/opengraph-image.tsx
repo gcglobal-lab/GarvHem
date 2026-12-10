@@ -42,7 +42,7 @@ export default function OpenGraphImage() {
           {site.tagline}
         </div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 28, color: "#b9c3d8", maxWidth: 740 }}>
-          Dedicated teams, web, accounting, cloud and IT for the USA and Canada
+          Dedicated teams, recruitment, software, accounting, cloud and IT
         </div>
       </div>
     </div>,

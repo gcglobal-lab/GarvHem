@@ -98,7 +98,7 @@ export const industries: Industry[] = [
     name: "Logistics and field services",
     summary: "Dispatch support, data processing and invoicing.",
     detail:
-      "Freight, trades and field-service companies need the paperwork to keep pace with the trucks. We cover the desk work, including evening hours in North America.",
+      "Freight, trades and field-service companies need the paperwork to keep pace with the trucks. We cover the desk work, including your evening hours.",
     tasks: [
       "Load and job data entry",
       "Dispatch and scheduling support",

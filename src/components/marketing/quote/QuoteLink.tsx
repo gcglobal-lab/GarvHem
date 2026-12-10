@@ -9,6 +9,10 @@ import { useQuote, type QuotePrefill } from "./QuoteProvider";
 export function QuoteLink({
   service,
   role,
+  mode,
+  topic,
+  title,
+  description,
   onClick,
   ...props
 }: Omit<ComponentProps<typeof Link>, "href"> & QuotePrefill) {
@@ -34,7 +38,7 @@ export function QuoteLink({
           form?.querySelector<HTMLInputElement>("input:not([tabindex='-1'])")?.focus({ preventScroll: true });
         } else {
           e.currentTarget.focus({ preventScroll: true });
-          open({ service, role });
+          open({ service, role, mode, topic, title, description });
         }
       }}
     />

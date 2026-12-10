@@ -249,3 +249,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Progress bar of the active slide in the home page reel (ChoiceReel). */
+@keyframes reel-progress {
+  from {
+    transform: scaleX(0);
+  }
+}

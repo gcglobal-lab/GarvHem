@@ -9,9 +9,8 @@ import { positions } from "@/config/careers";
 import { getPublicCompany } from "@/server/settings";
 
 export const metadata: Metadata = pageMeta({
-  title: "Careers",
-  description:
-    "Work from India with clients in the USA and Canada. See the roles GARVHEM hires for and send your CV.",
+  title: "Careers at GARVHEM in India",
+  description: "Work with clients around the world. See the roles GARVHEM hires for and send your CV.",
   path: "/careers",
 });
 
@@ -33,7 +32,7 @@ export default async function CareersPage() {
   return (
     <>
       <PageHeader
-        title="Build your career in India, with clients across the world"
+        title="Build your career with clients across the world"
         intro="We hire people who are careful, curious and clear in writing. If that sounds like you, send your CV."
         crumbs={[{ name: "Careers", path: "/careers" }]}
         actions={

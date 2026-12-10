@@ -1,19 +1,20 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Container, Section } from "@/components/marketing/layout-parts";
 import { PageHeader } from "@/components/marketing/PageHeader";
 import { LeadForm } from "@/components/marketing/quote/LeadForm";
 import { pageMeta } from "@/components/marketing/seo";
+import { Button } from "@/components/ui/button";
 import { getService } from "@/config/services";
 import { env } from "@/lib/env";
 import { LEAD_SERVICES } from "@/lib/validators/leads";
 import { getPublicCompany } from "@/server/settings";
 
 export const metadata: Metadata = pageMeta({
-  title: "Contact",
+  title: "Contact GARVHEM for a free quote",
   description:
-    "Tell GARVHEM what you need and get a reply within 24 hours. Free consultation for companies in the USA and Canada.",
+    "Tell GARVHEM what you need and get a reply within 24 hours. Free consultation, no commitment.",
   path: "/contact",
 });
 
@@ -80,6 +81,19 @@ export default async function ContactPage({
                   </li>
                 ))}
               </ol>
+              {company.bookingUrl ? (
+                <div className="mt-8 rounded-2xl bg-canvas p-6">
+                  <p className="font-medium">Prefer to talk first?</p>
+                  <p className="mt-1 text-[15px] text-muted">Pick a 30 minute slot that suits you.</p>
+                  <Button asChild variant="primary" className="mt-4">
+                    <a href={company.bookingUrl} target="_blank" rel="noopener noreferrer">
+                      <CalendarDays aria-hidden />
+                      Book a call
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </Button>
+                </div>
+              ) : null}
               {details.length ? (
                 <dl className="mt-10 space-y-5 border-t border-border pt-8">
                   {details.map(({ icon: Icon, label, value, href }) => (

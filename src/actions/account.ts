@@ -20,7 +20,7 @@ import {
 import { revokeOtherSessions, revokeOwnSession, updateOwnPhone } from "@/server/users";
 
 export const changePasswordAction = createAction(
-  { name: "account.password", schema: changePasswordSchema, allowPasswordChange: true },
+  { name: "account.password", schema: changePasswordSchema, allowPasswordChange: true, allowClient: true },
   async (input, { user, meta }) => {
     const tokens = await changePassword(user.id, input, meta);
     setSessionCookies(await cookies(), tokens);
@@ -28,7 +28,7 @@ export const changePasswordAction = createAction(
 );
 
 export const updateProfileAction = createAction(
-  { name: "account.profile", schema: updateOwnProfileSchema },
+  { name: "account.profile", schema: updateOwnProfileSchema, allowClient: true },
   async (input, ctx) => {
     await updateOwnPhone(input.phone, ctx);
     revalidatePath("/portal/profile");
@@ -36,7 +36,7 @@ export const updateProfileAction = createAction(
 );
 
 export const revokeSessionAction = createAction(
-  { name: "account.session", schema: z.object({ familyId: z.uuid() }) },
+  { name: "account.session", schema: z.object({ familyId: z.uuid() }), allowClient: true },
   async (input, ctx) => {
     await revokeOwnSession(input.familyId, ctx);
     revalidatePath("/portal/profile");
@@ -44,7 +44,7 @@ export const revokeSessionAction = createAction(
 );
 
 export const revokeOtherSessionsAction = createAction(
-  { name: "account.sessions", schema: z.object({}) },
+  { name: "account.sessions", schema: z.object({}), allowClient: true },
   async (_input, ctx) => {
     await revokeOtherSessions(ctx);
     revalidatePath("/portal/profile");

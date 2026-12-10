@@ -1,6 +1,9 @@
 export const mainNav = [
-  { href: "/dedicated-talent", label: "Dedicated Talent" },
+  { href: "/hire", label: "Hire talent" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/how-it-works", label: "How it works" },
+  /** Desktop bar from xl only: at lg the bar has no room for it. Always in the mobile menu. */
+  { href: "/guides", label: "Guides", wideOnly: true },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -8,8 +11,11 @@ export const mainNav = [
 export const companyNav = [
   { href: "/about", label: "About GARVHEM" },
   { href: "/dedicated-talent", label: "Dedicated Talent" },
+  { href: "/hire", label: "Hire talent" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/industries", label: "Industries" },
+  { href: "/guides", label: "Guides" },
   { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
 ] as const;

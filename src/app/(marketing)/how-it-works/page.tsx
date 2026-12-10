@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClientWorkspace } from "@/components/marketing/ClientWorkspace";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { DailyReportMock } from "@/components/marketing/DailyReportMock";
 import { Faq } from "@/components/marketing/Faq";
@@ -13,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { faqs } from "@/config/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "How it works",
+  title: "How offshore staffing works, step by step",
   description:
     "Share requirements, approve a shortlist, start with a dedicated professional and receive daily reports. How GARVHEM works, step by step.",
   path: "/how-it-works",
@@ -113,6 +114,12 @@ export default function HowItWorksPage() {
         <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <H2 className="lg:col-span-4">Details people ask about</H2>
           <Faq items={faqs} className="lg:col-span-8" />
+        </Container>
+      </Section>
+
+      <Section tone="ink">
+        <Container className="relative">
+          <ClientWorkspace />
         </Container>
       </Section>
 

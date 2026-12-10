@@ -14,6 +14,7 @@ enum Role {
   ADMIN
   MANAGER
   EMPLOYEE
+  CLIENT // people at a client company: only ever see their own workspace
 }
 
 enum AttendanceStatus {
@@ -66,6 +67,18 @@ enum TaskPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+enum ContractType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum MessageSide {
+  CLIENT
+  TEAM
+  GARVHEM
 }
 
 enum LeadStatus {
@@ -124,6 +137,12 @@ model User {
   notifications      Notification[]
   announcements      Announcement[]
   auditActions       AuditLog[]
+  seat               Seat?
+  workspaceMember    WorkspaceMember?
+  workspaceTasks     WorkspaceTask[]
+  workspaceReports   WorkspaceReport[]
+  workspaceMessages  WorkspaceMessage[]
+  workspaceReads     WorkspaceRead[]
 
   @@index([role, isActive])
   @@index([managerId])
@@ -563,4 +582,140 @@ model RateLimit {
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+// ── Client workspaces ────────────────────────────────────────────────────────
+
+/// One client engagement: its own team, tasks, reports and messages.
+model Workspace {
+  id           String       @id @default(cuid())
+  clientName   String
+  projectName  String
+  contractType ContractType @default(FULL_TIME)
+  endedAt      DateTime? // terminated: client logins are off and only an admin can open it
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  members  WorkspaceMember[]
+  seats    Seat[]
+  tasks    WorkspaceTask[]
+  reports  WorkspaceReport[]
+  messages WorkspaceMessage[]
+  reads    WorkspaceRead[]
+
+  @@index([endedAt, createdAt])
+}
+
+/// Someone on the client's side (the owner, their managers).
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String   @unique
+  title       String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+/// A place in a client's team. The code name belongs to the seat, so a replacement keeps it.
+model Seat {
+  id           String       @id @default(cuid())
+  workspaceId  String
+  code         String
+  title        String?
+  contractType ContractType @default(FULL_TIME)
+  userId       String?      @unique // empty while the seat is vacant
+  endedAt      DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tasks     WorkspaceTask[]
+  reports   WorkspaceReport[]
+  messages  WorkspaceMessage[]
+
+  @@unique([workspaceId, code])
+}
+
+model WorkspaceTask {
+  id          String       @id @default(cuid())
+  workspaceId String
+  seatId      String?
+  title       String
+  description String       @default("")
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  dueDate     DateTime?    @db.Date
+  createdById String?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  seat      Seat?     @relation(fields: [seatId], references: [id], onDelete: SetNull)
+  createdBy User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status, updatedAt])
+  @@index([seatId, status])
+  @@index([createdById])
+}
+
+model WorkspaceReport {
+  id          String   @id @default(cuid())
+  workspaceId String
+  seatId      String
+  authorId    String?
+  workDate    DateTime @db.Date
+  summary     String
+  hours       Decimal? @db.Decimal(4, 2)
+  taskIds     String[] @default([])
+  blockers    String   @default("")
+  nextPlan    String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  seat      Seat      @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@unique([seatId, workDate])
+  @@index([workspaceId, workDate])
+  @@index([workDate])
+  @@index([authorId])
+}
+
+model WorkspaceMessage {
+  seq         Int         @id @default(autoincrement())
+  workspaceId String
+  side        MessageSide
+  authorId    String?
+  seatId      String? // TEAM messages: shown to the client as the seat's code name
+  authorName  String? // CLIENT messages: kept when the login is removed
+  body        String
+  createdAt   DateTime    @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  seat      Seat?     @relation(fields: [seatId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, seq])
+  @@index([authorId])
+  @@index([seatId])
+}
+
+/// How far each person has read. Private: never shown to anyone else.
+model WorkspaceRead {
+  workspaceId String
+  userId      String
+  lastSeq     Int    @default(0)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
 }

@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/lib/audit";
 import type { ActionContext } from "@/lib/action";
+import type { RoleName } from "@/lib/auth/permissions";
 import { generatePassword, hashPassword } from "@/lib/auth/password";
 import { revokeAllSessions, revokeFamily } from "@/lib/auth/session";
 import { db, lock, type Tx } from "@/lib/db";
@@ -44,7 +45,7 @@ const shape = (u: Prisma.UserGetPayload<{ select: typeof publicFields }>) => ({
 export type UserRow = ReturnType<typeof shape>;
 
 export async function listUsers(f: UserFilter): Promise<UserRow[]> {
-  const and: Prisma.UserWhereInput[] = [];
+  const and: Prisma.UserWhereInput[] = [{ role: { not: "CLIENT" } }];
   if (f.q) {
     const contains = { contains: f.q, mode: "insensitive" as const };
     and.push({
@@ -85,18 +86,24 @@ export async function getUser(id: string): Promise<UserRow> {
   return shape(u);
 }
 
-/** GRV-001, GRV-002, … based on the highest number in use. */
-export function nextEmployeeCode(existing: readonly string[]): string {
-  const max = existing.reduce((m, c) => Math.max(m, Number(/^GRV-(\d+)$/.exec(c)?.[1] ?? 0)), 0);
-  return `GRV-${String(max + 1).padStart(3, "0")}`;
+/** GRV-001, GRV-002, … based on the highest number in use. Client logins use CLT-001. */
+export function nextEmployeeCode(existing: readonly string[], prefix = "GRV"): string {
+  const max = existing.reduce(
+    (m, c) => Math.max(m, Number(new RegExp(`^${prefix}-(\\d+)$`).exec(c)?.[1] ?? 0)),
+    0,
+  );
+  return `${prefix}-${String(max + 1).padStart(3, "0")}`;
 }
 
-export async function suggestEmployeeCode(client: Tx | typeof db = db) {
+export async function suggestEmployeeCode(client: Tx | typeof db = db, prefix = "GRV") {
   const rows = await client.user.findMany({
-    where: { employeeCode: { startsWith: "GRV-" } },
+    where: { employeeCode: { startsWith: `${prefix}-` } },
     select: { employeeCode: true },
   });
-  return nextEmployeeCode(rows.map((r) => r.employeeCode));
+  return nextEmployeeCode(
+    rows.map((r) => r.employeeCode),
+    prefix,
+  );
 }
 
 const TEMP_PASSWORD_DAYS = 7;
@@ -128,8 +135,17 @@ async function assertManager(managerId: string | null, selfId?: string) {
 
 const emailTaken = () => conflict("Another user already has that email address.");
 
-/** Returns the temporary password exactly once; only its hash is stored. */
-export async function createUser(input: z.output<typeof createUserSchema>, ctx: ActionContext) {
+type NewUser = Omit<z.output<typeof createUserSchema>, "role"> & { role: RoleName };
+
+/**
+ * Returns the temporary password exactly once; only its hash is stored.
+ * `attach` runs in the same transaction, so a login never exists without the place it was made for.
+ */
+export async function createUser(
+  input: NewUser,
+  ctx: ActionContext,
+  attach?: (tx: Tx, userId: string) => Promise<void>,
+) {
   const managerId = input.role === "ADMIN" ? null : input.managerId;
   await assertManager(managerId);
   const temporaryPassword = generatePassword();
@@ -141,7 +157,7 @@ export async function createUser(input: z.output<typeof createUserSchema>, ctx: 
   const user = await db.$transaction(async (tx) => {
     await lock(tx, "users:create");
     if (await tx.user.findUnique({ where: { email: rest.email } })) throw emailTaken();
-    const code = employeeCode ?? (await suggestEmployeeCode(tx));
+    const code = employeeCode ?? (await suggestEmployeeCode(tx, rest.role === "CLIENT" ? "CLT" : "GRV"));
     if (await tx.user.findUnique({ where: { employeeCode: code } }))
       throw conflict(`Employee ID ${code} is already in use.`);
     const created = await tx.user.create({
@@ -155,6 +171,7 @@ export async function createUser(input: z.output<typeof createUserSchema>, ctx: 
         mustChangePassword: true,
       },
     });
+    await attach?.(tx, created.id);
     const credited = allocations.filter((a) => a.days > 0);
     if (credited.length)
       await tx.leaveLedgerEntry.createMany({
@@ -203,7 +220,7 @@ export async function updateUser(input: z.output<typeof updateUserSchema>, ctx: 
   await assertManager(rest.managerId, id);
   await db.$transaction(async (tx) => {
     const before = await tx.user.findUnique({ where: { id }, select: publicFields });
-    if (!before) throw notFound("Employee");
+    if (!before || before.role === "CLIENT") throw notFound("Employee");
     const clash = await tx.user.findUnique({ where: { email: rest.email } });
     if (clash && clash.id !== id) throw emailTaken();
     const roleChanged = before.role !== rest.role;

@@ -1,12 +1,15 @@
 /** Choices for leads. Kept apart from the zod schema so pages can use them without loading zod. */
-export const COUNTRIES = ["USA", "Canada", "UK", "Australia", "India", "Other"] as const;
+/** Older leads carry a country. The public form no longer asks, so new leads are "Not given". */
+export const COUNTRIES = ["USA", "Canada", "UK", "Australia", "India", "Other", "Not given"] as const;
 export const LEAD_SERVICES = [
+  "Dedicated Talent",
+  "Recruitment & Direct Hire",
+  "Custom Software Development",
   "Website & Web App Development",
   "Accounting & Bookkeeping",
   "Cloud Services",
   "Computer Operations & IT Support",
   "IT / Computer Consulting",
-  "Dedicated Talent",
   "Custom requirement",
 ] as const;
 export const BUDGETS = [

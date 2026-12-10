@@ -7,7 +7,7 @@ import { requirePageUser } from "@/lib/auth/guards";
 export const metadata: Metadata = { title: "Change password", robots: { index: false, follow: false } };
 
 export default async function ChangePasswordPage() {
-  const user = await requirePageUser({ allowPasswordChange: true });
+  const user = await requirePageUser({ allowPasswordChange: true, allowClient: true });
   return (
     <AuthCard>
       <h1 className="text-3xl font-semibold">

@@ -141,10 +141,13 @@ export async function saveAnnouncement(input: z.output<typeof announcementSchema
     meta: ctx.meta,
   });
   if (notifyEveryone) {
-    const users = await db.user.findMany({ where: { isActive: true }, select: { id: true } });
+    const users = await db.user.findMany({
+      where: { isActive: true, role: { not: "CLIENT" } },
+      select: { id: true },
+    });
     await notify(
       users.map((u) => u.id).filter((u) => u !== ctx.user.id),
-      { kind: "announcement", title: rest.title, body: rest.body, href: "/portal" },
+      { kind: "announcement", title: rest.title, body: rest.body, href: "/portal/dashboard" },
     );
   }
 }

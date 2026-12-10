@@ -1,10 +1,13 @@
 import { ArrowRight, Check } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { SavingsCalculator } from "@/components/marketing/calculator/SavingsCalculator";
-import { CtaBand } from "@/components/marketing/CtaBand";
+import { ClientWorkspace } from "@/components/marketing/ClientWorkspace";
 import { Faq } from "@/components/marketing/Faq";
 import { FounderNote } from "@/components/marketing/FounderNote";
+import { ChoiceReel } from "@/components/marketing/home/ChoiceReel";
+import { HomeEnquiry } from "@/components/marketing/home/HomeEnquiry";
 import { Hero } from "@/components/marketing/home/Hero";
 import { IndustriesList } from "@/components/marketing/home/IndustriesList";
 import { ProcessVideo } from "@/components/marketing/home/ProcessVideo";
@@ -17,30 +20,70 @@ import { Container, H2, Lead, Section, SplitHeading } from "@/components/marketi
 import { JsonLd, pageMeta } from "@/components/marketing/seo";
 import { Slashes } from "@/components/marketing/Slashes";
 import { Testimonials } from "@/components/marketing/Testimonials";
+import { WaysToWork } from "@/components/marketing/WaysToWork";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/config/faq";
+import { ROLE_COUNT } from "@/config/roles";
 import { site } from "@/config/site";
+import { env } from "@/lib/env";
 
 export const metadata: Metadata = pageMeta({
-  title: `${site.name} | Dedicated offshore teams from India for the USA and Canada`,
-  description: site.description,
+  title: `${site.name} | Offshore staffing and remote developers from India`,
+  description:
+    "Hire dedicated offshore staff and remote developers from India, recruited to your brief. Plus custom software, bookkeeping and IT support for growing companies.",
   path: "/",
   absoluteTitle: true,
 });
 
 const INCLUDED = [
   "Recruiting, skills tests and interviews",
-  "HR, payroll and benefits in India",
+  "HR, payroll and benefits handled",
   "Laptop, internet and workspace",
-  "Attendance and a daily task report",
+  "A private workspace with daily work reports",
   "Replacement if the fit is wrong",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const h = await headers();
   return (
     <>
       <Hero />
+
+      <section aria-labelledby="choice-title" className="bg-canvas py-16 sm:py-20 lg:py-24">
+        <Container>
+          <SplitHeading
+            title={<span id="choice-title">Why teams choose GARVHEM</span>}
+            className="mb-10 lg:mb-14"
+          >
+            Six things we do differently, shown the way they happen: people you chose, work you can see, and
+            costs you can plan.
+          </SplitHeading>
+        </Container>
+        <ChoiceReel />
+      </section>
+
       <StatsStrip />
+
+      <Section tone="canvas" id="ways">
+        <Container>
+          <SplitHeading title="Hire, recruit or build. Or all three." className="mb-12 lg:mb-16">
+            Most providers either lend you staff or build software. GARVHEM does both, and can hire people
+            onto your own payroll too, under one agreement and one contact.
+          </SplitHeading>
+          <WaysToWork />
+          <p className="mt-10 text-[15px] text-muted" data-reveal>
+            Looking for a specific person?{" "}
+            <Link href="/hire" className="font-medium text-accent underline underline-offset-4">
+              Search {ROLE_COUNT}+ roles
+            </Link>{" "}
+            or{" "}
+            <Link href="/pricing" className="font-medium text-accent underline underline-offset-4">
+              see starting prices
+            </Link>
+            .
+          </p>
+        </Container>
+      </Section>
 
       <Section id="services">
         <Container>
@@ -57,9 +100,9 @@ export default function HomePage() {
           <div className="lg:col-span-5" data-reveal>
             <H2>One local salary can pay for a team of three or four</H2>
             <Lead className="mt-5">
-              A single hire in the USA or Canada carries salary, taxes, benefits, equipment and recruiting
-              fees. We hire skilled people in India to your exact requirements, for a fraction of that, and
-              look after everything around the job.
+              A single local hire carries salary, taxes, benefits, equipment and recruiting fees. We hire
+              skilled remote professionals to your exact requirements, for a fraction of that, and look after
+              everything around the job.
             </Lead>
             <ul className="mt-8 space-y-3.5">
               {INCLUDED.map((t) => (
@@ -107,6 +150,12 @@ export default function HomePage() {
         </Container>
       </Section>
 
+      <Section tone="ink" id="workspace">
+        <Container className="relative">
+          <ClientWorkspace />
+        </Container>
+      </Section>
+
       <Section className="pb-12 sm:pb-16 lg:pb-20">
         <Container>
           <div className="mb-10 max-w-2xl" data-reveal>
@@ -148,7 +197,11 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <CtaBand />
+      <Section tone="canvas" id="contact">
+        <Container>
+          <HomeEnquiry turnstileSiteKey={env().TURNSTILE_SITE_KEY} nonce={h.get("x-nonce") ?? undefined} />
+        </Container>
+      </Section>
       <JsonLd
         data={{
           "@type": "FAQPage",

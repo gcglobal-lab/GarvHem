@@ -1,10 +1,12 @@
 import {
   Calculator,
   Cloud,
+  CodeXml,
   Compass,
   Globe,
   MonitorCog,
   Sparkles,
+  UserSearch,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -18,4 +20,6 @@ export const SERVICE_ICONS: Record<ServiceIcon, LucideIcon> = {
   compass: Compass,
   users: Users,
   sparkles: Sparkles,
+  code: CodeXml,
+  search: UserSearch,
 };

@@ -11,7 +11,7 @@ export default function PortalNotFound() {
       description="It may have been removed, or it belongs to someone else."
       action={
         <Button asChild>
-          <Link href="/portal">Back to dashboard</Link>
+          <Link href="/portal">Back to home</Link>
         </Button>
       }
     />

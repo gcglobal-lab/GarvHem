@@ -77,7 +77,7 @@ export function SavingsCalculator({
         </Field>
 
         <fieldset className="min-w-0">
-          <legend className="text-[13px] font-medium">Where you hire today</legend>
+          <legend className="text-[13px] font-medium">Your currency</legend>
           <div className="mt-1.5 grid h-12 grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
             {PRICING_COUNTRY_NAMES.map((c) => (
               <label
@@ -91,7 +91,7 @@ export function SavingsCalculator({
                   checked={country === c}
                   onChange={() => setCountry(c)}
                 />
-                {c}
+                {PRICING_COUNTRIES[c].label}
               </label>
             ))}
           </div>
@@ -208,8 +208,7 @@ export function SavingsCalculator({
           <p className="mt-6 text-xs leading-relaxed text-muted">
             <strong className="font-medium text-foreground">{PRICING_DISCLAIMER}</strong> Figures are
             illustrative
-            {country === "Canada" ? " and shown in Canadian dollars" : " and shown in US dollars"}.{" "}
-            {ON_COST_NOTE}
+            {` and shown in ${PRICING_COUNTRIES[country].currency}`}. {ON_COST_NOTE}
           </p>
         </div>
         <p className="sr-only" role="status">

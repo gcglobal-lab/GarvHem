@@ -11,7 +11,7 @@ export const leadSchema = z.object({
   fullName: text(120, 2, "Enter your full name"),
   email,
   company: optionalText(160),
-  country: z.enum(COUNTRIES, "Choose a country"),
+  country: z.enum(COUNTRIES, "Choose a country").default("Not given"),
   phone,
   services: z.array(z.enum(LEAD_SERVICES)).min(1, "Choose at least one service").max(LEAD_SERVICES.length),
   rolesNeeded: optionalText(300),
@@ -20,7 +20,8 @@ export const leadSchema = z.object({
   ),
   budgetRange: emptyTo(z.enum(BUDGETS)).transform((v) => v || null),
   startDate: optionalIsoDate,
-  requirement: text(5000, 20, "Tell us a little more (at least 20 characters)"),
+  /** Optional: an empty message is stored as an empty string. */
+  requirement: optionalText(5000).transform((v) => v ?? ""),
   heardFrom: emptyTo(z.enum(HEARD_FROM)).transform((v) => v || null),
   consent: z.literal(true, "Please accept so we can contact you"),
   sourcePage: z

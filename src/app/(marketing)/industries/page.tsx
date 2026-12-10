@@ -8,9 +8,9 @@ import { industries } from "@/config/industries";
 import { getService } from "@/config/services";
 
 export const metadata: Metadata = pageMeta({
-  title: "Industries",
+  title: "Offshore teams by industry",
   description:
-    "Offshore teams and services for SaaS, e-commerce, healthcare administration, finance, real estate, agencies and more in the USA and Canada.",
+    "Offshore teams and services for SaaS, e-commerce, healthcare administration, finance, real estate, agencies and more.",
   path: "/industries",
 });
 

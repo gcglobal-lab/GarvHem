@@ -55,7 +55,7 @@ export function LoginForm({
   return (
     <>
       <h1 className="text-3xl font-semibold">Welcome back</h1>
-      <p className="mt-2 text-sm text-muted">Sign in to the GARVHEM portal.</p>
+      <p className="mt-2 text-sm text-muted">Sign in to your GARVHEM workspace.</p>
 
       <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         {error || notice ? (
@@ -75,7 +75,7 @@ export function LoginForm({
             type="email"
             autoComplete="username"
             inputMode="email"
-            placeholder="you@garvhem.com"
+            placeholder="you@company.com"
             className="h-11"
             {...form.register("email")}
           />

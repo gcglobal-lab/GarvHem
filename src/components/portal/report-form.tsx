@@ -49,7 +49,7 @@ export function ReportForm({
     success: "Punched out. See you tomorrow!",
     onSuccess: (state) => {
       client.setQueryData(ATTENDANCE_KEY, stampAttendance(state));
-      router.push("/portal");
+      router.push("/portal/dashboard");
     },
   });
 

@@ -27,6 +27,8 @@ export function createAction<S extends z.ZodType, R>(
     permission?: Permission | Permission[];
     schema: S;
     allowPasswordChange?: boolean;
+    /** Opens the action to client accounts. Only for actions that check the object themselves. */
+    allowClient?: boolean;
     /** Per user: at most `max` calls in `seconds`. */
     limit?: { max: number; seconds: number };
   },
@@ -37,7 +39,10 @@ export function createAction<S extends z.ZodType, R>(
       const required = options.permission === undefined ? [] : [options.permission].flat();
       const user = required.length
         ? await requirePermission(...required)
-        : await requireUser({ allowPasswordChange: options.allowPasswordChange });
+        : await requireUser({
+            allowPasswordChange: options.allowPasswordChange,
+            allowClient: options.allowClient,
+          });
       if (options.limit)
         await enforceLimit(`action:${options.name}:${user.id}`, options.limit.max, options.limit.seconds);
       const data = await handler(parseInput(options.schema, input), { user, meta: await requestMeta() });
