@@ -181,11 +181,7 @@ export function ChoiceReel() {
               className="absolute inset-0 bg-linear-to-b from-ink-950/80 via-ink-950/30 to-ink-950/70 lg:bg-linear-to-r lg:from-ink-950/90 lg:via-ink-950/45 lg:to-ink-950/5"
             />
             <div className="relative flex h-full max-w-xl flex-col p-7 sm:p-10 lg:p-14">
-              <p className="text-sm font-medium tracking-[0.18em] text-white/60 tabular-nums">
-                <span className="text-brand">{String(i + 1).padStart(2, "0")}</span> /{" "}
-                {String(SLIDES.length).padStart(2, "0")}
-              </p>
-              <h3 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.01em] text-balance">
+              <h3 className="font-display text-[clamp(1.7rem,3vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.01em] text-balance">
                 {s.title}
               </h3>
               <p className="mt-4 text-[17px] leading-relaxed text-white/80 sm:text-lg">{s.text}</p>
