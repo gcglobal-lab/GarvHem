@@ -23,6 +23,7 @@ export default async function WorkspaceMessagesPage({ params }: { params: Promis
         key={access.id}
         workspaceId={access.id}
         initial={await workspaceMessages(access, user)}
+        side={access.as === "ADMIN" ? "GARVHEM" : access.as}
         placeholder={PLACEHOLDER[access.as]}
         readOnly={access.ended}
       />

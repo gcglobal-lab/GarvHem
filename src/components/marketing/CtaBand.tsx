@@ -23,7 +23,7 @@ export function CtaBand({
       <Slashes variant="band" />
       <Container className="relative py-24 sm:py-32 lg:py-40">
         <div className="max-w-3xl" data-reveal>
-          <h2 className="text-[clamp(2.1rem,4.6vw,4rem)] leading-[1.06] font-semibold tracking-[-0.035em]">
+          <h2 className="text-[clamp(2.1rem,4.6vw,4rem)] leading-[1.06] font-semibold tracking-[-0.02em]">
             {title}
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{text}</p>

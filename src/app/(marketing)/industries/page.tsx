@@ -46,7 +46,7 @@ export default function IndustriesPage() {
                 data-reveal
                 className="scroll-mt-28 border-b border-border py-14 first:pt-0 last:border-0 last:pb-0"
               >
-                <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-4xl">{i.name}</h2>
+                <h2 className="text-2xl font-semibold tracking-[-0.01em] sm:text-4xl">{i.name}</h2>
                 <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">{i.detail}</p>
                 <ul className="mt-7 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                   {i.tasks.map((t) => (

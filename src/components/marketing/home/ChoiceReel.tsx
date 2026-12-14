@@ -185,7 +185,7 @@ export function ChoiceReel() {
                 <span className="text-brand">{String(i + 1).padStart(2, "0")}</span> /{" "}
                 {String(SLIDES.length).padStart(2, "0")}
               </p>
-              <h3 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-balance">
+              <h3 className="mt-4 font-display text-[clamp(1.7rem,3vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.01em] text-balance">
                 {s.title}
               </h3>
               <p className="mt-4 text-[17px] leading-relaxed text-white/80 sm:text-lg">{s.text}</p>

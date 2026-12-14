@@ -695,6 +695,7 @@ model WorkspaceMessage {
   authorId    String?
   seatId      String? // TEAM messages: shown to the client as the seat's code name
   authorName  String? // CLIENT messages: kept when the login is removed
+  clientId    String? // chosen by the sender's browser, so a retry never posts the message twice
   body        String
   createdAt   DateTime    @default(now())
 
@@ -702,16 +703,18 @@ model WorkspaceMessage {
   author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
   seat      Seat?     @relation(fields: [seatId], references: [id], onDelete: SetNull)
 
+  @@unique([authorId, clientId])
   @@index([workspaceId, seq])
-  @@index([authorId])
   @@index([seatId])
 }
 
-/// How far each person has read. Private: never shown to anyone else.
+/// How far each person has received and read. Others only ever see the ticks on their own messages.
 model WorkspaceRead {
-  workspaceId String
-  userId      String
-  lastSeq     Int    @default(0)
+  workspaceId  String
+  userId       String
+  lastSeq      Int    @default(0) // read up to here
+  deliveredSeq Int    @default(0) // received up to here
+  sinceSeq     Int    @default(0) // joined after this message, so earlier ones do not wait for them
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

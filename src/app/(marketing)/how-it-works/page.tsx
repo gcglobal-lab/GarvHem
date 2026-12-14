@@ -45,7 +45,7 @@ export default function HowItWorksPage() {
               >
                 <span
                   aria-hidden
-                  className="font-display text-7xl leading-none font-semibold tracking-[-0.06em] text-brand lg:col-span-2 lg:text-8xl"
+                  className="font-display text-7xl leading-none font-semibold tracking-[-0.03em] text-brand lg:col-span-2 lg:text-8xl"
                 >
                   {i + 1}
                 </span>

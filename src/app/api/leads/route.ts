@@ -1,9 +1,9 @@
 import { parseInput } from "@/lib/action";
-import { handler, json } from "@/lib/api";
+import { assertBodySize, handler, json } from "@/lib/api";
 import { AppError, invalid } from "@/lib/errors";
 import { enforceLimit, ipBudget } from "@/lib/rate-limit";
 import { assertSameOrigin, metaFrom } from "@/lib/request";
-import { MAX_UPLOAD_BYTES } from "@/lib/storage/file-type";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/storage/file-type";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { leadSchema } from "@/lib/validators/leads";
 import { createLead } from "@/server/leads";
@@ -15,8 +15,7 @@ export const POST = handler("lead.create", async (req) => {
   assertSameOrigin(req);
   const meta = metaFrom(req.headers);
   await enforceLimit(`lead:burst:${meta.ip}`, ipBudget(meta.ip, 20), 600); // attempts, including invalid ones
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES + 200_000)
-    throw invalid("Files can be up to 10 MB.", { attachment: "Maximum size is 10 MB" });
+  assertBodySize(req, MAX_UPLOAD_BYTES + 200_000, `Files can be up to ${MAX_UPLOAD_LABEL}.`);
 
   let form: FormData;
   try {

@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { site, siteUrl } from "@/config/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+// Same pairing as the client deck: Poppins for headings, Plus Jakarta Sans for text.
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const display = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-heading",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -32,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${sora.variable} ${dark ? "dark" : ""}`}
+      className={`${body.variable} ${display.variable} ${dark ? "dark" : ""}`}
     >
       <body>{children}</body>
     </html>

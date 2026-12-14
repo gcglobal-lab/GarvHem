@@ -258,6 +258,29 @@ export async function setWorkspaceEnded(input: { id: string; ended: boolean }, c
   });
 }
 
+/** Deletes the client, its logins and all its work for good. Employees keep their accounts and become free. */
+export async function deleteWorkspace(id: string, ctx: ActionContext) {
+  await db.$transaction(async (tx) => {
+    await lock(tx, "seats");
+    const w = await tx.workspace.findUnique({
+      where: { id },
+      include: { members: { include: { user: true } } },
+    });
+    if (!w) throw notFound("Client");
+    const logins = w.members.filter((m) => m.user.role === "CLIENT");
+    await tx.workspace.delete({ where: { id } });
+    await tx.user.deleteMany({ where: { id: { in: logins.map((m) => m.userId) } } });
+    const href = `/portal/w/${id}`;
+    await tx.notification.deleteMany({ where: { OR: [{ href }, { href: { startsWith: `${href}/` } }] } });
+    const before = {
+      clientName: w.clientName,
+      projectName: w.projectName,
+      logins: logins.map((m) => m.user.email),
+    };
+    await audit(entry(ctx, "workspace.delete", id, { before }), tx);
+  });
+}
+
 /* ── Admin: the client's own people ───────────────────────────────────────── */
 
 export async function addMember(input: z.output<typeof addMemberSchema>, ctx: ActionContext) {
@@ -266,6 +289,7 @@ export async function addMember(input: z.output<typeof addMemberSchema>, ctx: Ac
     await tx.workspaceMember.create({
       data: { workspaceId: input.workspaceId, userId, title: input.title },
     });
+    await markJoined(tx, input.workspaceId, userId);
     await audit(entry(ctx, "workspace.member_add", input.workspaceId, { after: input }), tx);
   });
 }
@@ -317,8 +341,20 @@ async function assertFree(tx: Tx, userId: string) {
   if (u.seat) throw conflict(`${u.name} already works for another client. Use Shift to move them.`);
 }
 
-const welcome = (tx: Tx, userId: string, w: { id: string; clientName: string }) =>
-  notify(
+/** Messages sent before someone joined do not wait for them before showing as received or read. */
+async function markJoined(tx: Tx, workspaceId: string, userId: string) {
+  const newest = await tx.workspaceMessage.aggregate({ where: { workspaceId }, _max: { seq: true } });
+  const sinceSeq = newest._max.seq ?? 0;
+  await tx.workspaceRead.upsert({
+    where: { workspaceId_userId: { workspaceId, userId } },
+    create: { workspaceId, userId, sinceSeq },
+    update: { sinceSeq },
+  });
+}
+
+async function welcome(tx: Tx, userId: string, w: { id: string; clientName: string }) {
+  await markJoined(tx, w.id, userId);
+  await notify(
     [userId],
     {
       kind: "workspace.assigned",
@@ -327,6 +363,7 @@ const welcome = (tx: Tx, userId: string, w: { id: string; clientName: string }) 
     },
     tx,
   );
+}
 
 /** Returns login details when a new person was created. */
 export async function addSeat(input: z.output<typeof addSeatSchema>, ctx: ActionContext) {

@@ -41,7 +41,7 @@ export default function ServicesPage() {
                   <div className="grid gap-x-10 gap-y-6 py-12 lg:grid-cols-12 lg:py-16">
                     <div className="lg:col-span-5">
                       <Icon className="size-8 text-brand" strokeWidth={1.75} aria-hidden />
-                      <h2 className="mt-5 text-2xl leading-tight font-semibold tracking-[-0.025em] sm:text-3xl">
+                      <h2 className="mt-5 text-2xl leading-tight font-semibold tracking-[-0.01em] sm:text-3xl">
                         <Link
                           href={`/services/${s.slug}`}
                           className="rounded transition-colors hover:text-brand"

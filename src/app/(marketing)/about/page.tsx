@@ -74,7 +74,7 @@ export default function AboutPage() {
         <Container className="relative">
           <div className="max-w-4xl" data-reveal>
             <h2 className="text-lg font-medium tracking-normal text-white/70">Our mission</h2>
-            <p className="mt-5 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[1.14] font-semibold tracking-[-0.03em] text-balance">
+            <p className="mt-5 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[1.14] font-semibold tracking-[-0.015em] text-balance">
               Give every growing company access to a team it can trust, and give skilled professionals work
               worth staying for.
             </p>

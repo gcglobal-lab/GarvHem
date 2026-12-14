@@ -39,7 +39,7 @@ export default async function ServicePage({ params }: Props) {
         <Section tone="canvas" id="options" className="pt-32 sm:pt-40 lg:pt-44">
           <Container>
             <div className="mx-auto mb-12 max-w-2xl text-center lg:mb-16" data-reveal>
-              <h1 className="text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.06] font-semibold tracking-[-0.035em]">
+              <h1 className="text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.06] font-semibold tracking-[-0.02em]">
                 Hire the way that suits you
               </h1>
               <Lead className="mt-5">

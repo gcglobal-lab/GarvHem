@@ -38,7 +38,7 @@ export function H2({ className, ...props }: ComponentProps<"h2">) {
   return (
     <h2
       className={cn(
-        "text-[clamp(1.9rem,3.7vw,3.15rem)] leading-[1.08] font-semibold tracking-[-0.03em]",
+        "text-[clamp(1.9rem,3.7vw,3.15rem)] leading-[1.08] font-semibold tracking-[-0.015em]",
         className,
       )}
       {...props}

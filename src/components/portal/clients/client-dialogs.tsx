@@ -8,6 +8,7 @@ import {
   assignSeatAction,
   createWorkspaceAction,
   deleteSeatAction,
+  deleteWorkspaceAction,
   endWorkspaceAction,
   moveSeatAction,
   removeMemberAction,
@@ -38,6 +39,7 @@ export type Target =
   | { kind: "add-client" }
   | { kind: "edit-client"; client: ClientNode }
   | { kind: "end-client"; client: ClientNode }
+  | { kind: "delete-client"; client: ClientNode }
   | { kind: "add-member"; client: ClientNode }
   | { kind: "edit-member"; member: MemberNode }
   | { kind: "remove-member"; member: MemberNode }
@@ -486,6 +488,45 @@ function MoveSeat({
   );
 }
 
+/** There is no way back from this one, so the name has to be typed first. */
+function DeleteClient({ client, onClose }: Shared & { client: ClientNode }) {
+  const [typed, setTyped] = useState("");
+  const { run, pending } = useAction(deleteWorkspaceAction, {
+    success: "Client deleted.",
+    onSuccess: onClose,
+  });
+  const matches = typed.trim().toLowerCase() === client.clientName.trim().toLowerCase();
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && !pending && onClose()}
+      size="sm"
+      title={`Delete ${client.clientName}?`}
+      description="Their logins, tasks, reports and messages are deleted for good. This cannot be undone. Employees keep their accounts."
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          if (matches) void run({ id: client.id });
+        }}
+      >
+        <Field label={`Type ${client.clientName} to confirm`}>
+          <Input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={pending}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="danger" loading={pending} disabled={!matches}>
+            Delete forever
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
+  );
+}
+
 /* ── The switchboard ──────────────────────────────────────────────────────── */
 
 export function ClientDialogs({
@@ -544,6 +585,8 @@ export function ClientDialogs({
             run={() => end.run({ id: target.client.id, ended: true })}
           />
         );
+      case "delete-client":
+        return <DeleteClient {...shared} client={target.client} />;
       case "remove-member":
         return (
           <Confirm

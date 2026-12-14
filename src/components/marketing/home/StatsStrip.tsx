@@ -34,7 +34,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="relative flex flex-col-reverse justify-end gap-2 py-9 pr-6 not-first:pl-7 max-lg:odd:pl-0 sm:py-12 lg:not-first:pl-10 lg:not-first:before:absolute lg:not-first:before:top-9 lg:not-first:before:bottom-9 lg:not-first:before:left-2 lg:not-first:before:w-px lg:not-first:before:-skew-x-[14deg] lg:not-first:before:bg-border lg:not-first:before:content-[''] max-lg:[&:nth-child(n+3)]:border-t max-lg:[&:nth-child(n+3)]:border-border">
       <dt className="max-w-52 text-sm leading-snug text-muted">{label}</dt>
-      <dd className="font-display text-5xl font-semibold tracking-[-0.05em] sm:text-6xl">{children}</dd>
+      <dd className="font-display text-5xl font-semibold tracking-[-0.025em] sm:text-6xl">{children}</dd>
       <span
         aria-hidden
         className="absolute top-9 bottom-9 left-2 w-px -skew-x-[14deg] bg-border max-lg:hidden [div:first-child>&]:hidden"

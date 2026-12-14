@@ -16,7 +16,7 @@ export function FounderNote({ className }: { className?: string }) {
     >
       <FounderPortrait className="max-w-sm md:max-w-none" />
       <div>
-        <blockquote className="font-display text-[clamp(1.4rem,2.6vw,2.25rem)] leading-[1.28] font-medium tracking-[-0.025em] text-balance">
+        <blockquote className="font-display text-[clamp(1.4rem,2.6vw,2.25rem)] leading-[1.28] font-medium tracking-[-0.01em] text-balance">
           <p>
             “Good people should not be out of reach because of where a company happens to be. I started
             GARVHEM so any growing business can have a full, capable remote team, and see exactly what that

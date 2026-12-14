@@ -51,6 +51,8 @@ export const createWorkspaceSchema = z.object({
 export const updateWorkspaceSchema = z.object({ id, clientName, projectName, contractType });
 export const endWorkspaceSchema = z.object({ id, ended: z.boolean() });
 
+export const deleteWorkspaceSchema = z.object({ id });
+
 export const addMemberSchema = z.object({ workspaceId: id, name: personName, email, title });
 export const updateMemberSchema = z.object({ id, name: personName, email, title });
 export const memberIdSchema = z.object({ id });
@@ -116,8 +118,14 @@ export const workspaceReportSchema = z.object({
   blockers: text(2000).default(""),
   nextPlan: text(2000).default(""),
 });
-export const workspaceMessageSchema = z.object({ workspaceId: id, body: text(4000, 1, "Write a message") });
-export const workspaceReadSchema = z.object({
+export const workspaceMessageSchema = z.object({
   workspaceId: id,
-  seq: z.number().int().min(0).max(2_147_483_647),
+  body: text(4000, 1, "Write a message"),
+  /** Chosen by the browser, so a retried send is recognised. */
+  clientId: z.uuid().optional(),
 });
+const messageSeq = z.number().int().min(0).max(2_147_483_647);
+/** How far this person has received and read a conversation. */
+export const workspaceReceiptSchema = z
+  .object({ delivered: messageSeq.optional(), read: messageSeq.optional() })
+  .refine((r) => r.delivered !== undefined || r.read !== undefined, "Nothing to record");

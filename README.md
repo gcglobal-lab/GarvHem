@@ -50,12 +50,15 @@ Every variable is documented in [.env.example](.env.example) and validated at st
   `resend` to send notifications and switch on password reset by email.
 - **Turnstile**: set both keys to add the challenge to the lead form.
 - **Upstash**: set both variables to move rate limiting from the database to Redis.
+- **Live updates**: `REALTIME_DATABASE_URL` picks the connection that listens for new messages. Leave it empty
+  to use `DATABASE_URL` or `DIRECT_URL`, whichever is not a transaction pooler. Without one, the portal polls.
 
 ## Supabase
 
 1. Create a project. Under **Connect**, copy two connection strings:
    - **Transaction pooler** (port 6543): use it as `DATABASE_URL`.
-   - **Session pooler** (port 5432): use it as `DIRECT_URL` (migrations only).
+   - **Session pooler** (port 5432): use it as `DIRECT_URL`. Migrations use it, and so do live messages, which
+     need a connection that can `LISTEN` (the transaction pooler cannot).
 
    The _direct_ string (`db.<ref>.supabase.co`) is IPv6 only. It works from networks with IPv6 but **not from Vercel**.
    URL-encode special characters in the password (`@` becomes `%40`).
@@ -82,8 +85,14 @@ Never run `prisma migrate dev` or `prisma migrate reset` against Supabase: use `
 3. Deploy. [vercel.json](vercel.json) runs `prisma migrate deploy` before the build.
 4. Seed once from your machine with the production `DATABASE_URL`.
 
-Vercel limits request bodies to 4.5 MB, so larger attachments are refused there even though the app allows 10 MB.
-Self-hosting (`npm run build && npm start`) has no such limit. Behind your own reverse proxy, set `TRUST_PROXY=true`
+Vercel limits request bodies to 4.5 MB, so attachments are capped at 4 MB everywhere.
+
+Live messages keep one streaming request open per portal tab (`/api/portal/stream`). It ends itself after about
+50 seconds and reconnects at once, so it fits every plan's time limit. With Fluid compute (the default for new
+projects) many streams share one instance and one database connection. If the server log says
+`[realtime] live updates are polling`, set `REALTIME_DATABASE_URL` (or `DIRECT_URL`) to the session pooler.
+
+Self-hosting (`npm run build && npm start`) works the same way. Behind your own reverse proxy, set `TRUST_PROXY=true`
 and make the proxy overwrite `X-Forwarded-For`: rate limits rely on it.
 
 ### Cron

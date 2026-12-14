@@ -9,7 +9,7 @@ import type { z } from "zod";
 import { saveTaskAction } from "@/actions/tasks";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { CheckboxField, Field, Input, Select, Textarea } from "@/components/ui/form";
+import { CheckboxField, Field, Input, Select, SuggestInput, Textarea } from "@/components/ui/form";
 import { Markdown } from "@/components/ui/markdown";
 import { useAction } from "@/components/ui/use-action";
 import { TASK_PRIORITIES, taskSchema } from "@/lib/validators/tasks";
@@ -255,21 +255,14 @@ function LabelInput({
           ))}
         </ul>
       ) : null}
-      <Input
-        list="task-label-suggestions"
+      <SuggestInput
+        suggestions={suggestions.filter((s) => !value.includes(s))}
         value={text}
         maxLength={40}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKey}
         onBlur={() => add(text)}
       />
-      <datalist id="task-label-suggestions">
-        {suggestions
-          .filter((s) => !value.includes(s))
-          .map((s) => (
-            <option key={s} value={s} />
-          ))}
-      </datalist>
     </Field>
   );
 }

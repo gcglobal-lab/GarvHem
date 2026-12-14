@@ -228,8 +228,10 @@ test("tasks: admin creates and assigns, employee comments and moves, admin is no
   await expect(e.getByText("Status updated.")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("the draft is ready")).toBeVisible();
-  await expect(page.getByText("moved this from To do to In progress")).toBeVisible();
+  // Streamed HTML can briefly keep a hidden copy outside the main content, so look inside it.
+  const main = page.locator("#content");
+  await expect(main.getByText("the draft is ready")).toBeVisible();
+  await expect(main.getByText("moved this from To do to In progress")).toBeVisible();
   await page.getByRole("button", { name: /Notifications, \d+ unread/ }).click();
   await expect(page.getByText(/Abhishek Chaudhary mentioned you/)).toBeVisible();
 });

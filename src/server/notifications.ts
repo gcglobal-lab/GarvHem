@@ -2,6 +2,7 @@ import "server-only";
 import { db, type Db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { env, isEmailConfigured } from "@/lib/env";
+import { publishNotified } from "@/lib/realtime";
 
 export type NotifyInput = { kind: string; title: string; body?: string; href?: string };
 
@@ -17,6 +18,7 @@ export async function notify(userIds: Iterable<string>, n: NotifyInput, client: 
       href: n.href,
     })),
   });
+  await publishNotified(client, ids); // the bell updates at once, after the transaction commits
 }
 
 /** In-app notification, plus an email when a provider is configured. Call after the transaction commits. */

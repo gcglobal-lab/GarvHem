@@ -18,7 +18,7 @@ export function Hero() {
       <HeroVideo />
       <Container className="relative flex flex-1 flex-col items-center justify-end pt-32 pb-8 text-center sm:pt-36">
         <h1
-          className={`${styles.rise} text-[clamp(2.1rem,3.7vw,3.9rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-shadow-lg/40 lg:whitespace-nowrap`}
+          className={`${styles.rise} text-[clamp(2.1rem,3.7vw,3.9rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-shadow-lg/40 lg:whitespace-nowrap`}
         >
           Hire Remote Professionals for Your Business
         </h1>

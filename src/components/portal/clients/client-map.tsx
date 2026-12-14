@@ -131,6 +131,9 @@ function ClientCard({ client, open }: { client: ClientNode; open: Open }) {
             <MenuItem tone="danger" onSelect={() => open({ kind: "end-client", client })}>
               <Power aria-hidden /> Terminate client
             </MenuItem>
+            <MenuItem tone="danger" onSelect={() => open({ kind: "delete-client", client })}>
+              <Trash2 aria-hidden /> Delete client
+            </MenuItem>
           </>
         }
       >
@@ -309,7 +312,7 @@ function ClientTree({ client, open }: { client: ClientNode; open: Open }) {
   );
 }
 
-function PastClient({ client }: { client: ClientNode }) {
+function PastClient({ client, open }: { client: ClientNode; open: Open }) {
   const { run, pending } = useAction(endWorkspaceAction, { success: "Client reactivated." });
   return (
     <li className="flex flex-wrap items-center gap-3 px-5 py-3">
@@ -327,6 +330,14 @@ function PastClient({ client }: { client: ClientNode }) {
         onClick={() => void run({ id: client.id, ended: false })}
       >
         Reactivate
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-danger"
+        onClick={() => open({ kind: "delete-client", client })}
+      >
+        <Trash2 aria-hidden /> Delete
       </Button>
     </li>
   );
@@ -456,7 +467,7 @@ export function ClientMap({ data }: { data: ClientMapData }) {
           <Card className="mt-3">
             <ul className="divide-y divide-border">
               {past.map((c) => (
-                <PastClient key={c.id} client={c} />
+                <PastClient key={c.id} client={c} open={setTarget} />
               ))}
             </ul>
           </Card>

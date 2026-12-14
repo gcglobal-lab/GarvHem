@@ -15,7 +15,7 @@ import {
 } from "@/actions/users";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog, DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { Field, Input, Select } from "@/components/ui/form";
+import { Field, Input, Select, SuggestInput } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { createUserSchema, updateUserSchema } from "@/lib/validators/users";
@@ -212,7 +212,7 @@ function CreateForm({
           <Input {...r("designation")} />
         </Field>
         <Field label="Department" error={err("department")}>
-          <Input list="departments" {...r("department")} />
+          <SuggestInput suggestions={options.departments} {...r("department")} />
         </Field>
         <Field label="Manager" error={err("managerId")}>
           <Select {...r("managerId")}>
@@ -254,7 +254,6 @@ function CreateForm({
           </div>
         </fieldset>
       ) : null}
-      <Departments list={options.departments} />
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">Cancel</Button>
@@ -266,14 +265,6 @@ function CreateForm({
     </form>
   );
 }
-
-const Departments = ({ list }: { list: string[] }) => (
-  <datalist id="departments">
-    {list.map((d) => (
-      <option key={d} value={d} />
-    ))}
-  </datalist>
-);
 
 export function EditUserButton({
   user,
@@ -352,7 +343,7 @@ function EditForm({
           <Input {...r("designation")} />
         </Field>
         <Field label="Department" error={err("department")}>
-          <Input list="departments" {...r("department")} />
+          <SuggestInput suggestions={options.departments} {...r("department")} />
         </Field>
         <Field label="Manager" error={err("managerId")}>
           <Select {...r("managerId")}>
@@ -376,7 +367,6 @@ function EditForm({
           <Input type="time" {...r("shiftEnd")} />
         </Field>
       </div>
-      <Departments list={options.departments} />
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">Cancel</Button>

@@ -84,6 +84,8 @@ base, access comes from `src/server/workspaces.ts` only: the client's members, t
   token only; later reuse revokes every session and bumps `tokenVersion`.
 - **Every request re-checks** user, `isActive`, `tokenVersion` and session in the DB: deactivation is immediate.
 - **Palette comes from the supplied logo** (ink navy, chrome, signal red) rather than the suggested indigo/amber.
+- **Fonts match the client deck**: Poppins for headings (`font-display`), Plus Jakarta Sans for text. Poppins is wide, so
+  `--tracking-tight` is -0.01em and custom negative tracking stays at about half what Sora used.
 - **Overnight work**: events attach to the open day, so punching out after midnight belongs to the day it began.
 - **Auto-close** runs at the cutoff (default 03:00 next morning) and by default records the shift end, so nobody is
   credited for unworked hours; `autoCloseAt` switches to the cutoff. Also runs lazily on the next punch.
@@ -109,6 +111,8 @@ base, access comes from `src/server/workspaces.ts` only: the client's members, t
 - **zod runs `jitless`** because the CSP forbids eval; the lead form loads zod on first interaction.
 - **A client base is a `Workspace`**. Its logins are `WorkspaceMember`s; its people sit on `Seat`s. The code name, tasks
   and reports belong to the seat, so a replacement inherits them. One person holds one seat; one client login, one base.
+- **Terminating a client keeps its history; deleting it does not.** Delete removes the base, its work and its client
+  logins for good (the admin types the name first). Employees keep their accounts.
 - **Real names never reach a client or a teammate.** They are added only when the viewer is an admin; new code that
   returns people from a base must do the same.
 - **Admins view a base silently** (nothing shows they looked); privacy and terms say that admins can. When an admin
@@ -117,3 +121,21 @@ base, access comes from `src/server/workspaces.ts` only: the client's members, t
   is `/portal/dashboard`.
 - **Attendance and leave are out of the navigation** because they are moving to another project. Pages and data remain.
 - **XLSX export** was optional in the brief and is not included; CSV opens in Excel.
+- **Live updates** are Server-Sent Events (`/api/portal/stream`) fed by Postgres `LISTEN/NOTIFY`. A write calls
+  `publish()` (`src/lib/realtime.ts`) inside its own transaction, so a rolled-back write announces nothing. Events are
+  pings with ids and numbers, never content or who caused them: the browser fetches through the normal endpoints.
+  Each instance holds one listening connection (`src/lib/realtime-hub.ts`), which needs a session-mode URL
+  (`REALTIME_DATABASE_URL`, else `DATABASE_URL` or `DIRECT_URL` that is not a transaction pooler) and must pass a
+  NOTIFY self-test; otherwise streams get `resync` every 3 s and pages poll. Streams end after about 50 s
+  (`maxDuration` 60 fits every Vercel plan), re-check the session every 20 s, and are capped per user.
+- **Message ticks**: one grey tick when saved, two grey when every recipient's browser has it, two blue when every
+  recipient has read it (conversation open and visible). Recipients are the client's logins and the seated team,
+  never admins or the sender, and only people who were there when it was sent (`WorkspaceRead.sinceSeq`, set on
+  joining); if nobody was, whoever is there now. Only the sender sees ticks, on their own messages; read positions
+  themselves are never sent to anyone. Receipts are clamped to the newest message and only move forward.
+- **Admins stay silent in live updates too**: no receipts, no typing signal, no ticks change when they read.
+- **Sending is idempotent**: the browser chooses a `clientId` (unique per author), so a retried message is
+  answered with the original. Receipts and typing are route handlers, not Server Actions, which run one at a time.
+- **Uploads are capped at 4 MB** (Vercel refuses bodies over 4.5 MB). Upload routes refuse a body without
+  Content-Length, and `readJson` stops reading at its limit.
+- **`APP_URL` must be https in production** (cookies are Secure); plain-http localhost is allowed for the e2e build.

@@ -6,10 +6,16 @@ const optional = z
   .optional()
   .transform((v) => (v ? v : undefined));
 
+/** A production build tried out on this machine (the end-to-end tests do this). */
+const isLocalUrl = (url: string) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url);
+
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+    DIRECT_URL: optional,
+    /** Session-mode connection for live updates (LISTEN). Defaults to DATABASE_URL or DIRECT_URL. */
+    REALTIME_DATABASE_URL: optional,
     DATABASE_SSL: z.enum(["auto", "disable", "require", "verify"]).default("auto"),
     DATABASE_CA_CERT: optional,
     APP_URL: z.url().transform((v) => v.replace(/\/+$/, "")),
@@ -41,6 +47,12 @@ const schema = z
     const need = (ok: unknown, message: string) => {
       if (!ok) ctx.addIssue({ code: "custom", message });
     };
+    // Production cookies are Secure (__Host-), so plain http would only fail later, at the first login.
+    if (env.NODE_ENV === "production")
+      need(
+        env.APP_URL.startsWith("https://") || isLocalUrl(env.APP_URL),
+        "APP_URL must start with https:// in production",
+      );
     if (env.EMAIL_PROVIDER === "smtp") need(env.SMTP_HOST, "SMTP_HOST is required when EMAIL_PROVIDER=smtp");
     if (env.EMAIL_PROVIDER === "resend")
       need(env.RESEND_API_KEY, "RESEND_API_KEY is required when EMAIL_PROVIDER=resend");

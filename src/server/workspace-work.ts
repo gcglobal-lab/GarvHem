@@ -6,13 +6,16 @@ import { audit } from "@/lib/audit";
 import type { CurrentUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { conflict, forbiddenError, invalid, notFound } from "@/lib/errors";
+import { publish } from "@/lib/realtime";
 import { addDaysISO, formatISODate, fromDbDate, toDbDate } from "@/lib/time";
 import type {
   workspaceMessageSchema,
+  workspaceReceiptSchema,
   workspaceReportSchema,
   workspaceTaskSchema,
   workspaceTaskStatusSchema,
 } from "@/lib/validators/workspaces";
+import { tickStatus, type ReadPosition } from "./message-math";
 import { notify, notifyWithEmail } from "./notifications";
 import { companyToday, workspaceAccess, type WorkspaceAccess } from "./workspaces";
 
@@ -269,6 +272,57 @@ export async function saveWorkspaceReport(input: z.output<typeof workspaceReport
 
 const MESSAGE_PAGE = 50;
 
+const messageInclude = {
+  seat: { select: { code: true } },
+  author: { select: { name: true } },
+} satisfies Prisma.WorkspaceMessageInclude;
+type MessageRecord = Prisma.WorkspaceMessageGetPayload<{ include: typeof messageInclude }>;
+
+function shapeMessage(
+  m: MessageRecord,
+  access: WorkspaceAccess,
+  user: CurrentUser,
+  recipients: readonly ReadPosition[],
+) {
+  const mine = m.authorId === user.id;
+  let who = m.authorName ?? "Client";
+  if (m.side === "TEAM") who = m.seat?.code ?? "Team";
+  else if (m.side === "GARVHEM") who = "GARVHEM";
+  return {
+    seq: m.seq,
+    side: m.side,
+    who,
+    realName: access.as === "ADMIN" && m.side !== "CLIENT" ? (m.author?.name ?? null) : null,
+    mine,
+    body: m.body,
+    createdAt: m.createdAt.toISOString(),
+    /** Own messages only: lets the sender's browser swap its pending copy for this one. */
+    clientId: mine ? m.clientId : null,
+    /** Own messages only: the ticks. Nobody sees how far anyone else has read. */
+    status: mine ? tickStatus(m.seq, recipients) : null,
+  };
+}
+export type WorkspaceMessageRow = ReturnType<typeof shapeMessage>;
+
+/** Who a message waits for: the client's logins and the seated team. Never admins, never the sender. */
+async function recipientPositions(workspaceId: string, senderId: string): Promise<ReadPosition[]> {
+  const person = { isActive: true, role: { not: "ADMIN" as const } };
+  const [members, seats] = await Promise.all([
+    db.workspaceMember.findMany({ where: { workspaceId, user: person }, select: { userId: true } }),
+    db.seat.findMany({ where: { workspaceId, endedAt: null, user: person }, select: { userId: true } }),
+  ]);
+  const ids = [
+    ...new Set([...members, ...seats].flatMap((r) => (r.userId && r.userId !== senderId ? [r.userId] : []))),
+  ];
+  if (!ids.length) return [];
+  const reads = await db.workspaceRead.findMany({
+    where: { workspaceId, userId: { in: ids } },
+    select: { userId: true, sinceSeq: true, deliveredSeq: true, lastSeq: true },
+  });
+  const byUser = new Map(reads.map((r) => [r.userId, r]));
+  return ids.map((id) => byUser.get(id) ?? { sinceSeq: 0, deliveredSeq: 0, lastSeq: 0 });
+}
+
 export async function workspaceMessages(
   access: WorkspaceAccess,
   user: CurrentUser,
@@ -283,50 +337,111 @@ export async function workspaceMessages(
     },
     orderBy: { seq: "desc" },
     take: q.take ?? MESSAGE_PAGE,
-    include: { seat: { select: { code: true } }, author: { select: { name: true } } },
+    include: messageInclude,
   });
-  const who = (m: (typeof rows)[number]) => {
-    if (m.side === "TEAM") return m.seat?.code ?? "Team";
-    return m.side === "GARVHEM" ? "GARVHEM" : (m.authorName ?? "Client");
-  };
-  return rows.reverse().map((m) => ({
-    seq: m.seq,
-    side: m.side,
-    who: who(m),
-    realName: access.as === "ADMIN" && m.side !== "CLIENT" ? (m.author?.name ?? null) : null,
-    mine: m.authorId === user.id,
-    body: m.body,
-    createdAt: m.createdAt.toISOString(),
-  }));
+  const recipients = rows.some((m) => m.authorId === user.id)
+    ? await recipientPositions(access.id, user.id)
+    : [];
+  return rows.reverse().map((m) => shapeMessage(m, access, user, recipients));
 }
-export type WorkspaceMessageRow = Awaited<ReturnType<typeof workspaceMessages>>[number];
 
+/** Current ticks of the viewer's own messages after `after` (the newest 200), for the browser to merge. */
+export async function messageTicks(access: WorkspaceAccess, user: CurrentUser, after: number) {
+  const own = await db.workspaceMessage.findMany({
+    where: { workspaceId: access.id, authorId: user.id, seq: { gt: after } },
+    orderBy: { seq: "desc" },
+    take: 200,
+    select: { seq: true },
+  });
+  if (!own.length) return [];
+  const recipients = await recipientPositions(access.id, user.id);
+  return own.map((m) => ({ seq: m.seq, status: tickStatus(m.seq, recipients) }));
+}
+export type MessageTick = Awaited<ReturnType<typeof messageTicks>>[number];
+
+/**
+ * Saves the message and announces it when the transaction commits. The browser's `clientId` makes a
+ * retry safe: a message that did arrive is answered with the original instead of being posted twice.
+ */
 export async function sendWorkspaceMessage(
   input: z.output<typeof workspaceMessageSchema>,
   ctx: ActionContext,
 ) {
   const access = await writable(ctx.user, input.workspaceId);
-  await db.workspaceMessage.create({
-    data: {
-      workspaceId: access.id,
-      side: access.as === "ADMIN" ? "GARVHEM" : access.as,
-      authorId: ctx.user.id,
-      seatId: access.seat?.id ?? null,
-      authorName: access.as === "CLIENT" ? ctx.user.name : null,
-      body: input.body,
-    },
-  });
-  return workspaceMessages(access, ctx.user);
+  const { clientId } = input;
+  const original = async () => {
+    if (!clientId) return null;
+    const m = await db.workspaceMessage.findUnique({
+      where: { authorId_clientId: { authorId: ctx.user.id, clientId } },
+      include: messageInclude,
+    });
+    if (m && m.workspaceId !== access.id) throw invalid("Send the message again.");
+    return m;
+  };
+  const sent = await original();
+  if (sent) return shapeMessage(sent, access, ctx.user, await recipientPositions(access.id, ctx.user.id));
+  let message: MessageRecord;
+  try {
+    message = await db.$transaction(async (tx) => {
+      const m = await tx.workspaceMessage.create({
+        data: {
+          workspaceId: access.id,
+          side: access.as === "ADMIN" ? "GARVHEM" : access.as,
+          authorId: ctx.user.id,
+          seatId: access.seat?.id ?? null,
+          authorName: access.as === "CLIENT" ? ctx.user.name : null,
+          clientId: clientId ?? null,
+          body: input.body,
+        },
+        include: messageInclude,
+      });
+      await publish(tx, { t: "msg", w: access.id, s: m.seq, u: ctx.user.id });
+      return m;
+    });
+  } catch (error) {
+    // Two copies of the same retry raced: the other one won.
+    const winner = await original();
+    if (!winner) throw error;
+    message = winner;
+  }
+  return shapeMessage(message, access, ctx.user, []); // brand new: nobody has it yet
 }
 
-export async function markWorkspaceRead(input: { workspaceId: string; seq: number }, ctx: ActionContext) {
-  await workspaceAccess(ctx.user, input.workspaceId);
-  const key = { workspaceId: input.workspaceId, userId: ctx.user.id };
-  await db.workspaceRead.upsert({
-    where: { workspaceId_userId: key },
-    create: { ...key, lastSeq: input.seq },
-    update: { lastSeq: input.seq },
-  });
+/**
+ * Moves this person's received and read positions forward: never back, never past the newest message.
+ * The senders' browsers then fetch their new ticks. Admins look in silently, so theirs announce nothing.
+ */
+export async function recordReceipt(
+  access: WorkspaceAccess,
+  user: CurrentUser,
+  input: z.output<typeof workspaceReceiptSchema>,
+) {
+  const read = input.read ?? 0;
+  const delivered = Math.max(input.delivered ?? 0, read); // reading implies receiving
+  if (!delivered) return;
+  const moved = await db.$queryRaw<{ deliveredSeq: number }[]>`
+    WITH newest AS (
+      SELECT COALESCE(MAX("seq"), 0) AS "seq" FROM "WorkspaceMessage" WHERE "workspaceId" = ${access.id}
+    )
+    INSERT INTO "WorkspaceRead" ("workspaceId", "userId", "lastSeq", "deliveredSeq")
+    SELECT ${access.id}, ${user.id}, LEAST(${read}::int, newest."seq"), LEAST(${delivered}::int, newest."seq")
+    FROM newest
+    ON CONFLICT ("workspaceId", "userId") DO UPDATE SET
+      "lastSeq" = GREATEST("WorkspaceRead"."lastSeq", EXCLUDED."lastSeq"),
+      "deliveredSeq" = GREATEST("WorkspaceRead"."deliveredSeq", EXCLUDED."deliveredSeq")
+    WHERE EXCLUDED."lastSeq" > "WorkspaceRead"."lastSeq"
+       OR EXCLUDED."deliveredSeq" > "WorkspaceRead"."deliveredSeq"
+    RETURNING "deliveredSeq"`;
+  const position = moved[0]?.deliveredSeq ?? 0;
+  if (position > 0 && access.as !== "ADMIN")
+    await publish(db, { t: "rcpt", w: access.id, s: position, u: user.id });
+}
+
+/** Shown to the others for a few seconds. Admins write in silence, as they read. */
+export async function announceTyping(access: WorkspaceAccess, user: CurrentUser) {
+  if (access.as === "ADMIN" || access.ended) return;
+  const label = access.as === "TEAM" ? (access.seat?.code ?? "Team") : user.name;
+  await publish(db, { t: "typ", w: access.id, u: user.id, label: label.slice(0, 120) });
 }
 
 /** Unread messages, capped: the badge only ever shows 99+. */

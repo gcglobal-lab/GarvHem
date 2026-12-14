@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { ADMIN, PASSWORD } from "./env";
-import { fillLogin, idOf, signIn, sql, watchErrors } from "./helpers";
+import { fillLogin, idOf, ORIGIN, signIn, sql, watchErrors } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -130,6 +130,120 @@ test("client gives work, employee does it and reports, real names never reach th
   expect(errors).toEqual([]);
 });
 
+test("messages arrive in under a second and tick like a messaging app", async ({ browser }) => {
+  const contexts = await Promise.all([1, 2, 3, 4, 5].map(() => browser.newContext()));
+  const [client, abhishek, yuvraj, outsider, admin] = contexts as [
+    BrowserContext,
+    BrowserContext,
+    BrowserContext,
+    BrowserContext,
+    BrowserContext,
+  ];
+  await signIn(client, CLIENT);
+  await signIn(abhishek, "abhishek@garvhem.com");
+  await signIn(yuvraj, "yuvraj@garvhem.com");
+  await signIn(outsider, "pushpendra@garvhem.com");
+  await signIn(admin, ADMIN);
+  const pages = await Promise.all(contexts.map((x) => x.newPage()));
+  const [c, a, y, o, boss] = pages as [Page, Page, Page, Page, Page];
+  const errors = [c, a, y, boss].flatMap((p) => watchErrors(p));
+  const feed = `/api${base.replace("/w/", "/workspaces/")}/messages`;
+
+  /** Loads a page and waits until its live stream is open. */
+  const open = async (page: Page, path: string) => {
+    const live = page.waitForResponse((r) => r.url().endsWith("/api/portal/stream") && r.status() === 200);
+    await page.goto(path);
+    await live;
+  };
+  const bubble = (page: Page, text: string) => page.getByRole("log").locator("div", { hasText: text }).last();
+  const tick = (page: Page, text: string, name: string) =>
+    bubble(page, text).getByRole("img", { name, exact: true });
+
+  // Everyone is online, but only the sender has the conversation open: two grey ticks.
+  await Promise.all([open(a, `${base}/messages`), open(c, `${base}/tasks`), open(y, `${base}/tasks`)]);
+  await a.getByLabel("Message", { exact: true }).fill("Is the build green?");
+  await a.keyboard.press("Enter");
+  await expect(tick(a, "Is the build green?", "Delivered")).toBeVisible({ timeout: 3_000 });
+
+  // Blue only once everyone it waits for has read it.
+  await open(c, `${base}/messages`);
+  await expect(c.getByRole("log").getByText("Is the build green?")).toBeVisible();
+  await a.waitForTimeout(800);
+  await expect(tick(a, "Is the build green?", "Delivered")).toBeVisible();
+  await open(y, `${base}/messages`);
+  await expect(tick(a, "Is the build green?", "Read")).toBeVisible({ timeout: 3_000 });
+
+  // Typing shows on the other side, and the message lands in well under a second.
+  await c.getByLabel("Message", { exact: true }).pressSequentially("Yes");
+  await expect(a.getByText(/is typing/)).toBeVisible({ timeout: 1_000 });
+  await c.getByLabel("Message", { exact: true }).fill("Yes, all green.");
+  const sentAt = Date.now();
+  await c.keyboard.press("Enter");
+  await Promise.all([
+    expect(a.getByRole("log").getByText("Yes, all green.")).toBeVisible({ timeout: 1_000 }),
+    expect(y.getByRole("log").getByText("Yes, all green.")).toBeVisible({ timeout: 1_000 }),
+  ]);
+  const latency = Date.now() - sentAt;
+  test.info().annotations.push({ type: "message latency", description: `${latency} ms` });
+  expect(latency).toBeLessThan(1_000);
+  await expect(a.getByText(/is typing/)).toHaveCount(0);
+  await expect(tick(c, "Yes, all green.", "Read")).toBeVisible({ timeout: 3_000 });
+
+  // Someone outside the base hears nothing about it.
+  await open(o, "/portal");
+  const heard = o.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const got: string[] = [];
+        const es = new EventSource("/api/portal/stream");
+        es.onmessage = (m: MessageEvent<string>) => got.push(m.data);
+        setTimeout(() => {
+          es.close();
+          resolve(got);
+        }, 2_500);
+      }),
+  );
+  await o.waitForTimeout(500);
+  await a.getByLabel("Message", { exact: true }).fill("Deploying now.");
+  await a.keyboard.press("Enter");
+  await expect(c.getByRole("log").getByText("Deploying now.")).toBeVisible({ timeout: 1_000 });
+  const outsiderEvents = await heard;
+  expect(outsiderEvents.length).toBeGreaterThan(0);
+  for (const e of outsiderEvents)
+    expect(JSON.parse(e)).toMatchObject({ t: expect.stringMatching(/ready|resync/) });
+
+  // Read positions stay private: others' messages carry no ticks, and nobody can claim to have read the future.
+  const rows = (await (await client.request.get(feed)).json()) as { mine: boolean; status: string | null }[];
+  for (const r of rows) if (!r.mine) expect(r.status).toBeNull();
+  expect(await (await client.request.get(feed)).text()).not.toMatch(/lastSeq|deliveredSeq|sinceSeq/);
+  const receipts = feed.replace(/messages$/, "receipts");
+  expect((await client.request.post(receipts, { data: { read: 1 } })).status()).toBe(403);
+  expect(
+    (await client.request.post(receipts, { headers: ORIGIN, data: { read: 2_000_000_000 } })).status(),
+  ).toBe(200);
+  const [position] = await sql<{ lastSeq: number; newest: number }>(
+    `SELECT r."lastSeq", (SELECT MAX(seq) FROM "WorkspaceMessage" m WHERE m."workspaceId" = r."workspaceId") AS newest
+       FROM "WorkspaceRead" r WHERE r."userId" = $1`,
+    [await idOf(CLIENT)],
+  );
+  expect(position!.lastSeq).toBe(position!.newest);
+  expect((await outsider.request.get(feed)).status()).toBe(404);
+  const anonymous = await browser.newContext();
+  expect((await anonymous.request.get("/api/portal/stream")).status()).toBe(401);
+
+  // With nobody else online the message keeps one tick, and an admin reading it changes nothing.
+  await Promise.all([client.close(), yuvraj.close()]);
+  await a.getByLabel("Message", { exact: true }).fill("Anyone there?");
+  await a.keyboard.press("Enter");
+  await expect(tick(a, "Anyone there?", "Sent")).toBeVisible({ timeout: 3_000 });
+  await open(boss, `${base}/messages`);
+  await expect(boss.getByRole("log").getByText("Anyone there?")).toBeVisible();
+  await a.waitForTimeout(1_500);
+  await expect(tick(a, "Anyone there?", "Sent")).toBeVisible();
+  expect(errors).toEqual([]);
+  await Promise.all([abhishek.close(), outsider.close(), admin.close(), anonymous.close()]);
+});
+
 test("clients reach nothing but their own base", async ({ browser }) => {
   const client = await browser.newContext();
   await signIn(client, CLIENT);
@@ -218,4 +332,15 @@ test("replacement keeps the code; shifting, terminating and ending a client cut 
   expect((await after.request.get(base)).status()).toBe(404);
   await page.getByRole("button", { name: "Reactivate" }).click();
   await expect(page.getByRole("button", { name: "Northwind, client options" })).toBeVisible();
+
+  // deleting needs the name, and takes the login with it
+  await menu(page, "Northwind, client options", "Delete client");
+  const ask = page.getByRole("dialog");
+  await expect(ask.getByRole("button", { name: "Delete forever" })).toBeDisabled();
+  await ask.getByLabel("Type Northwind to confirm").fill("northwind");
+  await ask.getByRole("button", { name: "Delete forever" }).click();
+  // While the dialog is open the page behind it is hidden from the accessibility tree, so wait for it to close.
+  await expect(ask).toBeHidden();
+  await expect(page.getByRole("button", { name: "Northwind, client options" })).toHaveCount(0);
+  expect((await page.request.get(base)).status()).toBe(404);
 });

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/menu";
 import { refreshSession } from "@/lib/client-api";
+import { RealtimeProvider } from "./realtime";
 
 export type PortalContextValue = {
   userId: string;
@@ -71,7 +72,10 @@ export function PortalProviders({ value, children }: { value: PortalContextValue
   return (
     <PortalContext.Provider value={value}>
       <QueryClientProvider client={client}>
-        <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
+        {/* Admins look into client bases silently: they never send receipts or typing signals. */}
+        <RealtimeProvider silent={value.permissions.includes("workspaces.manage")}>
+          <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
+        </RealtimeProvider>
       </QueryClientProvider>
     </PortalContext.Provider>
   );

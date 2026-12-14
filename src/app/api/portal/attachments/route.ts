@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { parseInput } from "@/lib/action";
-import { handler, json } from "@/lib/api";
+import { assertBodySize, handler, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { conflict, invalid } from "@/lib/errors";
 import { enforceLimit } from "@/lib/rate-limit";
 import { assertSameOrigin } from "@/lib/request";
-import { MAX_UPLOAD_BYTES } from "@/lib/storage/file-type";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/storage/file-type";
 import { id } from "@/lib/validators/common";
 import { db } from "@/lib/db";
 import { assertOwnEditableReport } from "@/server/reports";
@@ -19,8 +19,7 @@ export const POST = handler("attachments.upload", async (req) => {
   assertSameOrigin(req);
   const user = await requireUser();
   await enforceLimit(`upload:${user.id}`, 40, 600);
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES + 100_000)
-    throw invalid("Files can be up to 10 MB.");
+  assertBodySize(req, MAX_UPLOAD_BYTES + 100_000, `Files can be up to ${MAX_UPLOAD_LABEL}.`);
   let form: FormData;
   try {
     form = await req.formData();

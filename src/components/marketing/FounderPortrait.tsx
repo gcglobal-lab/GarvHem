@@ -22,7 +22,7 @@ export function FounderPortrait({ className }: { className?: string }) {
         <Slashes />
         <span
           aria-hidden
-          className="text-chrome relative pr-[0.08em] font-display text-[clamp(5rem,12vw,9rem)] font-semibold tracking-[-0.06em]"
+          className="text-chrome relative pr-[0.08em] font-display text-[clamp(5rem,12vw,9rem)] font-semibold tracking-[-0.03em]"
         >
           {initials(site.founder)}
         </span>

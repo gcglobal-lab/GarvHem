@@ -44,7 +44,7 @@ export function ServicesBento() {
           <FlagIcon className="relative size-8" strokeWidth={1.75} aria-hidden />
           <span className="relative mt-auto flex flex-col gap-6 pt-16 lg:flex-row lg:items-end lg:justify-between">
             <span className="block max-w-lg">
-              <span className="block font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              <span className="block font-display text-3xl font-semibold tracking-[-0.015em] sm:text-4xl">
                 {flagship.name}
               </span>
               <span className="mt-3 block text-[17px] leading-relaxed text-white/80">{flagship.summary}</span>

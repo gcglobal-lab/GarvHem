@@ -21,6 +21,25 @@ const IGNORED_PARAMS = [
   "connection_limit",
 ];
 
+/** Transaction poolers (Supabase port 6543, PgBouncer) cannot keep a LISTEN open. */
+function isTransactionPooler(raw: string) {
+  try {
+    const url = new URL(raw);
+    return url.port === "6543" || url.searchParams.get("pgbouncer") === "true";
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * The connection that listens for live updates: REALTIME_DATABASE_URL when set, otherwise the first of
+ * DATABASE_URL and DIRECT_URL that is not a transaction pooler. null means the portal polls instead.
+ */
+export function listenUrl(e: Pick<Env, "DATABASE_URL" | "DIRECT_URL" | "REALTIME_DATABASE_URL">) {
+  if (e.REALTIME_DATABASE_URL) return e.REALTIME_DATABASE_URL;
+  return [e.DATABASE_URL, e.DIRECT_URL].find((url) => url && !isTransactionPooler(url)) ?? null;
+}
+
 export function pgOptions(e: DbEnv) {
   const url = new URL(e.DATABASE_URL);
   // Handled below: in a URL these would override the explicit ssl option.

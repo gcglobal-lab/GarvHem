@@ -25,7 +25,7 @@ export function StatusScreen({
         <div className="my-auto max-w-xl py-16">
           <p
             aria-hidden
-            className="text-chrome font-display text-[clamp(6rem,18vw,13rem)] leading-[0.9] font-semibold tracking-[-0.04em]"
+            className="text-chrome font-display text-[clamp(6rem,18vw,13rem)] leading-[0.9] font-semibold tracking-[-0.02em]"
           >
             {code}
           </p>

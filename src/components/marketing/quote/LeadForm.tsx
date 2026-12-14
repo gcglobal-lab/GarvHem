@@ -14,7 +14,7 @@ import { BUDGETS, HEARD_FROM, LEAD_SERVICES } from "@/lib/validators/lead-option
 import type { LeadData, LeadInput } from "@/lib/validators/leads";
 import { Turnstile, type TurnstileHandle } from "./Turnstile";
 
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE = 4 * 1024 * 1024;
 const FILE_TYPES = ["pdf", "docx", "png", "jpg", "jpeg", "webp", "gif"];
 const ACCEPT = FILE_TYPES.map((t) => `.${t}`).join(",");
 
@@ -128,7 +128,7 @@ export function LeadForm({
     if (!next) return;
     const ext = next.name.toLowerCase().split(".").pop() ?? "";
     if (!FILE_TYPES.includes(ext)) setFileError("Use a PDF, DOCX or image file.");
-    else if (next.size > MAX_FILE) setFileError("Maximum size is 10 MB.");
+    else if (next.size > MAX_FILE) setFileError("Maximum size is 4 MB.");
     else return setFile(next);
     clearFile();
   }
@@ -432,7 +432,7 @@ export function LeadForm({
                   role={fileError ? "alert" : undefined}
                   className={cn("text-xs", fileError ? "font-medium text-danger" : "text-muted")}
                 >
-                  {fileError ?? (file ? "" : "PDF, DOCX or image, up to 10 MB.")}
+                  {fileError ?? (file ? "" : "PDF, DOCX or image, up to 4 MB.")}
                 </span>
               </div>
             </div>

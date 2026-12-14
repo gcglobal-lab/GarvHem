@@ -16,6 +16,7 @@ export const CRON_SECRET = "e2e-cron-secret-e2e-cron-secret";
 export const testEnv: Record<string, string> = {
   DATABASE_URL: TEST_DB,
   DIRECT_URL: "",
+  REALTIME_DATABASE_URL: "",
   DATABASE_SSL: "disable",
   DATABASE_CA_CERT: "",
   APP_URL: BASE_URL,

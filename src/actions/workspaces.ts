@@ -7,6 +7,7 @@ import {
   addSeatSchema,
   assignSeatSchema,
   createWorkspaceSchema,
+  deleteWorkspaceSchema,
   endWorkspaceSchema,
   memberIdSchema,
   moveSeatSchema,
@@ -15,7 +16,6 @@ import {
   updateSeatSchema,
   updateWorkspaceSchema,
   workspaceMessageSchema,
-  workspaceReadSchema,
   workspaceReportSchema,
   workspaceTaskIdSchema,
   workspaceTaskSchema,
@@ -23,7 +23,6 @@ import {
 } from "@/lib/validators/workspaces";
 import {
   deleteWorkspaceTask,
-  markWorkspaceRead,
   saveWorkspaceReport,
   saveWorkspaceTask,
   sendWorkspaceMessage,
@@ -35,6 +34,7 @@ import {
   assignSeat,
   createWorkspace,
   deleteSeat,
+  deleteWorkspace,
   moveSeat,
   removeMember,
   setWorkspaceEnded,
@@ -67,6 +67,13 @@ export const endWorkspaceAction = createAction(
   { name: "workspace.end", permission: "workspaces.manage", schema: endWorkspaceSchema },
   async (input, ctx) => {
     await setWorkspaceEnded(input, ctx);
+    refresh();
+  },
+);
+export const deleteWorkspaceAction = createAction(
+  { name: "workspace.delete", permission: "workspaces.manage", schema: deleteWorkspaceSchema },
+  async (input, ctx) => {
+    await deleteWorkspace(input.id, ctx);
     refresh();
   },
 );
@@ -177,8 +184,4 @@ export const sendWorkspaceMessageAction = createAction(
     limit: { max: 40, seconds: 60 },
   },
   (input, ctx) => sendWorkspaceMessage(input, ctx),
-);
-export const markWorkspaceReadAction = createAction(
-  { name: "workspace.read", schema: workspaceReadSchema, allowClient: true },
-  (input, ctx) => markWorkspaceRead(input, ctx),
 );

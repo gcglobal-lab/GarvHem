@@ -67,7 +67,7 @@ test("the savings calculator reacts", async ({ page }) => {
   const before = await form.innerText();
   await form.getByLabel("Role").selectOption({ label: "Developer" });
   await expect.poll(() => form.innerText()).not.toBe(before);
-  await form.getByText("Canada").click();
+  await form.getByText("CAD", { exact: true }).click();
   await expect(form.getByText("CA$", { exact: false }).first()).toBeVisible();
   await form.getByRole("button", { name: "One more" }).click();
   await expect(form.getByRole("slider")).toHaveValue("2");
@@ -78,13 +78,11 @@ test("public lead form saves a lead that appears in Admin, Leads", async ({ brow
   await page.goto("/contact");
   await page.getByLabel("Full name").fill("Jordan Example");
   await page.getByLabel("Work email").fill("jordan@example.com");
-  await page.getByLabel("Country", { exact: false }).first().selectOption("USA");
   await page.locator("form label", { hasText: /^Dedicated Talent$/ }).click();
-  await expect(page.getByLabel("How many people")).toBeVisible();
+  await expect(page.getByLabel("How many")).toBeVisible();
   await page
-    .getByLabel("Detailed requirement")
+    .getByLabel("Anything you want to tell us?")
     .fill("We need two accountants who know QuickBooks, starting next month.");
-  await page.getByRole("checkbox").last().click();
   await page.waitForTimeout(3500); // humans need longer than three seconds
   await page.getByRole("button", { name: "Send enquiry" }).click();
   await expect(page.getByRole("heading", { name: /Thank you/ })).toBeVisible();

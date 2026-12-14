@@ -2,7 +2,16 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { Checkbox as CheckboxPrimitive, Switch as SwitchPrimitive } from "radix-ui";
-import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const FieldContext = createContext<{ id: string; describedBy?: string; invalid: boolean } | null>(null);
@@ -75,7 +84,106 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   );
 }
 
-/** Native select: best on phones, and it submits inside plain GET filter forms. */
+/** Text input that offers earlier values in a list. Anything else can still be typed. */
+export function SuggestInput({
+  suggestions,
+  onFocus,
+  onBlur,
+  onInput,
+  onKeyDown,
+  ...props
+}: ComponentProps<"input"> & { suggestions: readonly string[] }) {
+  const listId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(-1);
+  const q = query.trim().toLowerCase();
+  const items = suggestions.filter((s) => s.toLowerCase().includes(q) && s.toLowerCase() !== q).slice(0, 8);
+  const shown = open && items.length > 0;
+
+  function pick(value: string) {
+    const input = box.current?.querySelector("input");
+    if (!input) return;
+    // The native setter plus an input event reaches React and react-hook-form alike.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    setOpen(false);
+    setActive(-1);
+  }
+  function keys(e: KeyboardEvent<HTMLInputElement>) {
+    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    const chosen = items[active];
+    if (step && items.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((n) => (n + step + items.length) % items.length);
+    } else if (e.key === "Enter" && shown && chosen !== undefined) {
+      e.preventDefault();
+      pick(chosen);
+    } else if (e.key === "Escape" && shown) {
+      setOpen(false);
+    } else onKeyDown?.(e);
+  }
+
+  return (
+    <div ref={box} className="relative">
+      <Input
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={shown}
+        aria-controls={listId}
+        aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
+        {...props}
+        onFocus={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setOpen(false);
+          setActive(-1);
+          onBlur?.(e);
+        }}
+        onInput={(e) => {
+          setQuery(e.currentTarget.value);
+          setOpen(true);
+          setActive(-1);
+          onInput?.(e);
+        }}
+        onKeyDown={keys}
+      />
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label="Suggestions"
+        hidden={!shown}
+        className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-56 scrollbar-thin overflow-y-auto rounded-[0.875rem] border border-border bg-surface p-1.5 text-sm shadow-lift"
+      >
+        {items.map((s, i) => (
+          <li
+            key={s}
+            id={`${listId}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            // keeps focus in the input, so the list is still there for the click
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => pick(s)}
+            className={cn(
+              "cursor-pointer rounded-lg px-3 py-2 hover:bg-surface-2",
+              i === active && "bg-surface-2 ring-[1.5px] ring-ring ring-inset",
+            )}
+          >
+            {s}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A real select, best on phones and in plain GET filter forms. Its list is styled in globals.css. */
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
     <div className={cn("relative", className)}>

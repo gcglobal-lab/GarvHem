@@ -159,7 +159,7 @@ export function SavingsCalculator({
         <div className="relative">
           <div className="flex items-end gap-4">
             <p
-              className="font-display text-7xl leading-none font-semibold tracking-[-0.05em] sm:text-8xl"
+              className="font-display text-7xl leading-none font-semibold tracking-[-0.025em] sm:text-8xl"
               data-testid="professionals"
             >
               {e.professionalsForOne}

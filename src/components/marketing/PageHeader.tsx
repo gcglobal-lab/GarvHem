@@ -53,7 +53,7 @@ export function PageHeader({
               ))}
             </ol>
           </nav>
-          <Heading className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
+          <Heading className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.05] font-semibold tracking-[-0.02em]">
             {title}
           </Heading>
           {intro ? (

@@ -10,7 +10,7 @@ import { api } from "@/lib/client-api";
 import { formatBytes } from "@/lib/utils";
 
 const ACCEPT = ".pdf,.docx,.png,.jpg,.jpeg,.webp,.gif";
-const MAX = 10 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024;
 
 export type FileRow = { id: string; filename: string; size: number; by?: string; canDelete: boolean };
 
@@ -34,7 +34,7 @@ export function FileList({
     const file = list?.[0];
     if (!file) return;
     if (file.size > MAX) {
-      toast.error("Files can be up to 10 MB.");
+      toast.error("Files can be up to 4 MB.");
       return;
     }
     setBusy(true);
@@ -114,7 +114,7 @@ export function FileList({
           <Button variant="outline" size="sm" loading={busy} onClick={() => input.current?.click()}>
             <Paperclip aria-hidden /> Attach file
           </Button>
-          <p className="mt-1.5 text-xs text-muted">PDF, DOCX or image, up to 10 MB.</p>
+          <p className="mt-1.5 text-xs text-muted">PDF, DOCX or image, up to 4 MB.</p>
         </>
       ) : !files.length ? (
         <p className="text-sm text-muted">No files.</p>
