@@ -93,7 +93,7 @@ export function HeroVideo() {
             visible ? "opacity-100" : "opacity-0",
           )}
         >
-          {video.webm ? <source src={video.webm} type="video/webm" /> : null}
+          {video.webm ? <source src={video.webm} type={video.webmType} /> : null}
           <source src={video.mp4} type="video/mp4" onError={() => setMounted(false)} />
         </video>
       ) : null}

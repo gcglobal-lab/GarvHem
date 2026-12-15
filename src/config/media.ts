@@ -14,11 +14,13 @@ export const INK_BLUR =
 
 export const media = {
   hero: {
-    video: { mp4: "/media/videos/hero-hd.mp4", webm: "/media/videos/hero-hd.webm" } as {
-      mp4: string;
-      webm: string | null;
-    } | null,
-    poster: "/media/videos/hero-hd-poster.webp" as string | null,
+    video: {
+      mp4: "/media/videos/hero-loop.mp4",
+      webm: "/media/videos/hero-loop.webm",
+      /** Names the codec (AV1), so a browser that cannot play it goes straight to the MP4. */
+      webmType: 'video/webm; codecs="av01.0.09M.08"',
+    } as { mp4: string; webm: string | null; webmType: string } | null,
+    poster: "/media/videos/hero-loop-poster.webp" as string | null,
   },
   process: {
     video: { kind: "file", mp4: "/media/videos/process.mp4", webm: "/media/videos/process.webm" } as
@@ -41,6 +43,27 @@ export const media = {
     "dedicated-offshore-talent": null,
     "custom-requirements": null,
   } as Record<string, ImageAsset | null>,
+  /** Photos on the Hire, Recruit and Build cards (Home, Hire talent). */
+  ways: {
+    hire: {
+      src: "/media/services/ways/hire.webp",
+      width: 1200,
+      height: 800,
+      alt: "Professional with headphones working on a laptop in a bright office",
+    },
+    recruit: {
+      src: "/media/services/ways/recruit.webp",
+      width: 1200,
+      height: 800,
+      alt: "Two men talking across a table during an interview",
+    },
+    build: {
+      src: "/media/services/ways/build.webp",
+      width: 1200,
+      height: 800,
+      alt: "Two developers discussing code on a monitor",
+    },
+  } satisfies Record<"hire" | "recruit" | "build", ImageAsset>,
   /** Photo on each service card of the home page (3:2; the flagship 16:9). null = icon-only card. */
   serviceCards: {
     "dedicated-offshore-talent": {
@@ -50,10 +73,10 @@ export const media = {
       alt: "Three colleagues reviewing work together at a laptop in an office",
     },
     "custom-software-development": {
-      src: "/media/services/cards/custom-software-development.webp",
-      width: 1200,
-      height: 800,
-      alt: "Developer writing code across two monitors",
+      src: "/media/services/cards/software-developer.webp",
+      width: 1800,
+      height: 1200,
+      alt: "Developer working on code on a large monitor at a tidy desk",
     },
     recruitment: {
       src: "/media/services/cards/recruitment.webp",

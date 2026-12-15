@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { ClientWorkspace } from "@/components/marketing/ClientWorkspace";
 import { CtaBand } from "@/components/marketing/CtaBand";
-import { DailyReportMock } from "@/components/marketing/DailyReportMock";
 import { Faq } from "@/components/marketing/Faq";
 import { ProcessVideo } from "@/components/marketing/home/ProcessVideo";
-import { Container, H2, Lead, Section, SplitHeading } from "@/components/marketing/layout-parts";
+import { Container, H2, Section, SplitHeading } from "@/components/marketing/layout-parts";
 import { PageHeader } from "@/components/marketing/PageHeader";
 import { PROCESS } from "@/components/marketing/process-steps";
 import { QuoteLink } from "@/components/marketing/quote/QuoteLink";
 import { pageMeta } from "@/components/marketing/seo";
 import { TimezoneBand } from "@/components/marketing/TimezoneBand";
+import { WhyGarvhem } from "@/components/marketing/WhyGarvhem";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/config/faq";
 
@@ -80,22 +80,9 @@ export default function HowItWorksPage() {
         </Container>
       </Section>
 
-      <Section>
-        <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
-          <div className="lg:col-span-6" data-reveal>
-            <H2>What lands in your inbox each day</H2>
-            <Lead className="mt-5">
-              A short, readable report: what was finished, how long it took, what is stuck and what happens
-              tomorrow. If something waits on you, it says so.
-            </Lead>
-            <p className="mt-5 leading-relaxed text-muted">
-              Your GARVHEM manager reads the same report. If hours or quality slip, we act before you have to
-              ask.
-            </p>
-          </div>
-          <div className="lg:col-span-6" data-reveal="1">
-            <DailyReportMock />
-          </div>
+      <Section id="daily-reports" className="scroll-mt-16">
+        <Container>
+          <WhyGarvhem />
         </Container>
       </Section>
 
@@ -117,7 +104,7 @@ export default function HowItWorksPage() {
         </Container>
       </Section>
 
-      <Section tone="ink">
+      <Section tone="ink" id="workspace" className="scroll-mt-16">
         <Container className="relative">
           <ClientWorkspace />
         </Container>

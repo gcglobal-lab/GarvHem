@@ -1,6 +1,6 @@
 import { Contact, Eye, FileText, Lock, Scaling, ScanSearch } from "lucide-react";
-import { DailyReportMock } from "../DailyReportMock";
-import { H2, Lead } from "../layout-parts";
+import { DailyReportMock } from "./DailyReportMock";
+import { H2, Lead } from "./layout-parts";
 
 const FEATURES = [
   {
@@ -45,6 +45,10 @@ export function WhyGarvhem() {
             Offshore work fails when it is invisible. Ours is written down, every day, by the person who did
             it.
           </Lead>
+          <p className="mt-4 max-w-xl leading-relaxed text-muted">
+            Your GARVHEM manager reads the same report. If hours or quality slip, we act before you have to
+            ask.
+          </p>
         </div>
         <dl className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2">
           {FEATURES.map(({ icon: Icon, title, text }, i) => (

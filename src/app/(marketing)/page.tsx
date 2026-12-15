@@ -3,19 +3,17 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { SavingsCalculator } from "@/components/marketing/calculator/SavingsCalculator";
-import { ClientWorkspace } from "@/components/marketing/ClientWorkspace";
 import { Faq } from "@/components/marketing/Faq";
 import { FounderNote } from "@/components/marketing/FounderNote";
 import { ChoiceReel } from "@/components/marketing/home/ChoiceReel";
 import { HomeEnquiry } from "@/components/marketing/home/HomeEnquiry";
 import { Hero } from "@/components/marketing/home/Hero";
 import { IndustriesList } from "@/components/marketing/home/IndustriesList";
+import { InsideGarvhem } from "@/components/marketing/home/InsideGarvhem";
 import { ProcessVideo } from "@/components/marketing/home/ProcessVideo";
 import { ServicesBento } from "@/components/marketing/home/ServicesBento";
 import { StatsStrip } from "@/components/marketing/home/StatsStrip";
 import { TechMarquee } from "@/components/marketing/home/TechMarquee";
-import { Timeline } from "@/components/marketing/home/Timeline";
-import { WhyGarvhem } from "@/components/marketing/home/WhyGarvhem";
 import { Container, H2, Lead, Section, SplitHeading } from "@/components/marketing/layout-parts";
 import { JsonLd, pageMeta } from "@/components/marketing/seo";
 import { Slashes } from "@/components/marketing/Slashes";
@@ -125,19 +123,10 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      <Section tone="ink">
+      <Section tone="ink" id="workspace" className="lg:py-24">
         <Slashes variant="quiet" />
         <Container className="relative">
-          <SplitHeading title="From your brief to daily reports in five steps" className="mb-14 lg:mb-20">
-            You spend about an hour in total before day one. We do the rest.
-          </SplitHeading>
-          <Timeline />
-        </Container>
-      </Section>
-
-      <Section>
-        <Container>
-          <WhyGarvhem />
+          <InsideGarvhem />
         </Container>
       </Section>
 
@@ -147,12 +136,6 @@ export default async function HomePage() {
             The tools and deadlines differ from one sector to the next. We hire and train for yours.
           </SplitHeading>
           <IndustriesList />
-        </Container>
-      </Section>
-
-      <Section tone="ink" id="workspace">
-        <Container className="relative">
-          <ClientWorkspace />
         </Container>
       </Section>
 

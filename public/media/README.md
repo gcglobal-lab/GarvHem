@@ -6,9 +6,9 @@ public: never put private documents in this folder.
 
 | File | Size | Aspect | Used on | How to replace |
 |---|---|---|---|---|
-| `videos/hero-hd.mp4` | 1920x1080, about 15 s loop, H.264 yuv420p faststart, no audio, up to 6 MB | 16:9 | Home hero background | Same name, or `media.hero.video.mp4`. `null` shows the poster only |
-| `videos/hero-hd.webm` | Same clip, VP9, up to 5 MB | 16:9 | Home hero (preferred by browsers that support it) | Replace together with the MP4, or set `media.hero.video.webm` to `null` |
-| `videos/hero-hd-poster.webp` | 1920x1080, up to 120 KB, must match the first frame | 16:9 | Home hero first paint, reduced motion, slow connections | `media.hero.poster` |
+| `videos/hero-loop.mp4` | 1920x1080, 15 s seamless loop, H.264 yuv420p faststart, no audio, up to 10 MB | 16:9 | Home hero background, for browsers without AV1 | Same name, or `media.hero.video.mp4`. `null` shows the poster only |
+| `videos/hero-loop.webm` | Same clip, AV1, up to 8 MB | 16:9 | Home hero (preferred) | Replace together with the MP4, or set `media.hero.video.webm` to `null`. For another codec change `webmType` too (VP9: `video/webm`) |
+| `videos/hero-loop-poster.webp` | 1920x1080, up to 120 KB, must match the first frame | 16:9 | Home hero first paint, phones, reduced motion, slow connections | `media.hero.poster` |
 | `videos/process.mp4` | 1280x720, 20 to 60 s, up to 3 MB | 16:9 | "See how we work" dialog (Home, How it works) | Same name, or set `media.process.video` to `{ kind: "embed", url: "<YouTube or Vimeo link>" }`. Update `durationLabel` |
 | `videos/process.webm` | Same clip, VP9 | 16:9 | Same | Replace together with the MP4, or `null` |
 | `videos/process-poster.webp` | 1280x720, up to 80 KB | 16:9 | Cover of the process video | `media.process.poster` |
@@ -30,7 +30,13 @@ ffmpeg -i hero.mp4 -frames:v 1 -quality 80 hero-poster.webp
 
 ## Hero video sources
 
-`videos/hero-hd.*` is a GARVHEM edit (five 4K/1440p shots scaled to 1080p, crossfades, light grade) of free
+`videos/hero-loop.*` is a GARVHEM edit: three office shots (about 8 s) from the Pexels clips below, then a globe
+(Natural Earth map data, public domain) and the GARVHEM mark in liquid metal, both drawn in code:
+
+- [Team meeting](https://www.pexels.com/video/7147921/), [7147919](https://www.pexels.com/video/7147919/) and
+  [7147920](https://www.pexels.com/video/7147920/)
+
+`videos/hero-hd.*` is the previous hero, a GARVHEM edit (five 4K/1440p shots scaled to 1080p, crossfades, light grade) of free
 clips from Pexels, used under the [Pexels licence](https://www.pexels.com/license/) (commercial use allowed,
 no attribution required, the clips may not be resold unaltered):
 
@@ -40,8 +46,8 @@ no attribution required, the clips may not be resold unaltered):
 - [Employees busy working in the office](https://www.pexels.com/video/employees-busy-working-in-the-office-8449543/)
 - [Man presenting in a meeting](https://www.pexels.com/video/man-presenting-in-a-meeting-8643891/)
 
-The previous animated globe is kept as `videos/hero-globe.*`. To switch back, point `media.hero` in
-`src/config/media.ts` at those files.
+The animated globe is kept as `videos/hero-globe.*`. To switch back to either, point `media.hero` in
+`src/config/media.ts` at its files.
 
 ## Service card photos
 
@@ -49,13 +55,19 @@ The previous animated globe is kept as `videos/hero-globe.*`. To switch back, po
 set in `media.serviceCards`. They are free Pexels images under the same licence. The flagship photo is a frame
 of the "Three people working in an office" clip above.
 
-- `custom-software-development`: [Developer working on code in a modern office](https://www.pexels.com/photo/developer-working-on-code-in-a-modern-office-36706460/)
+- `custom-software-development` (`software-developer.webp`, 1800x1200): [Back view shot of a man working on his computer](https://www.pexels.com/photo/back-view-shot-of-a-man-working-on-his-computer-7988113/)
 - `recruitment`: [Shaking hands with recruiting manager after job interview](https://www.pexels.com/photo/young-woman-in-business-attire-shaking-hands-with-recruiting-manager-after-job-interview-18848926/)
 - `web-development`: [Wireframe sketches in a notebook](https://www.pexels.com/photo/196644/)
 - `accounting-bookkeeping`: [A person using a calculator](https://www.pexels.com/photo/a-person-using-a-calculator-8296990/)
 - `cloud-services`: [Server racks on data center](https://www.pexels.com/photo/server-racks-on-data-center-4508751/)
 - `it-support`: [Man in blue polo shirt with headset using computer](https://www.pexels.com/photo/man-in-blue-polo-shirt-with-headset-using-black-computer-8204318/)
 - `it-consulting`: [Women in office using whiteboard](https://www.pexels.com/photo/women-in-office-using-whiteboard-6973351/)
+
+`services/ways/*.webp` (1200x800) are the photos on the Hire, Recruit and Build cards, set in `media.ways`. Same licence:
+
+- `hire`: [Pexels photo 39219751](https://www.pexels.com/photo/39219751/)
+- `recruit`: [Pexels photo 5439157](https://www.pexels.com/photo/5439157/)
+- `build`: [Pexels photo 7988742](https://www.pexels.com/photo/7988742/)
 
 ## "Why teams choose GARVHEM" reel
 
